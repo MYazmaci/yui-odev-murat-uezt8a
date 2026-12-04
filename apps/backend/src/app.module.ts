@@ -1,9 +1,36 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { resolve } from 'node:path';
+
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
+import { validateEnv } from './config/env.validation';
+import { createDatabaseConfig } from './config/database.config';
+
+import { RedisModule } from './redis/redis.module';
+import { HealthModule } from './health/health.module';
+
 @Module({
-  imports: [],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: resolve(process.cwd(), '../../.env'),
+      validate: validateEnv,
+      cache: true,
+    }),
+
+    TypeOrmModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: createDatabaseConfig,
+    }),
+
+    RedisModule,
+    HealthModule,
+  ],
+
   controllers: [AppController],
   providers: [AppService],
 })
