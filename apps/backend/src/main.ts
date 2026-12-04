@@ -1,11 +1,11 @@
 import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 
-import { AppModule } from './app.module';
+import { RuntimeModule } from './runtime.module';
 import { EnvironmentVariables } from './config/env.validation';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(RuntimeModule);
 
   const configService =
     app.get<ConfigService<EnvironmentVariables>>(ConfigService);
