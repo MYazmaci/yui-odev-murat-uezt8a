@@ -13,6 +13,8 @@ import { RedisModule } from './redis/redis.module';
 import { HealthModule } from './health/health.module';
 import { DatabaseModule } from './database/database.module';
 
+import { ImportsModule } from './imports/imports.module';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -31,6 +33,7 @@ import { DatabaseModule } from './database/database.module';
     DatabaseModule,
     RedisModule,
     HealthModule,
+    ImportsModule,
   ],
 
   controllers: [AppController],
