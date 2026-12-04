@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Test outputs
+coverage/
+
+# Logs
+*.log
+logs/
+
+# Uploaded files
+uploads/
+
+# Operating system
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+
+# TypeScript build cache
+*.tsbuildinfo
