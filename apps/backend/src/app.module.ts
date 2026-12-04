@@ -11,6 +11,7 @@ import { createDatabaseConfig } from './config/database.config';
 
 import { RedisModule } from './redis/redis.module';
 import { HealthModule } from './health/health.module';
+import { DatabaseModule } from './database/database.module';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { HealthModule } from './health/health.module';
       useFactory: createDatabaseConfig,
     }),
 
+    DatabaseModule,
     RedisModule,
     HealthModule,
   ],
