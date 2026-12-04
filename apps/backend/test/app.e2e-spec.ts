@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
+
 import { AppModule } from '../src/app.module';
 
 describe('AppController (e2e)', () => {
@@ -12,11 +13,14 @@ describe('AppController (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+
     await app.init();
   });
 
   afterEach(async () => {
-    await app.close();
+    if (app) {
+      await app.close();
+    }
   });
 
   it('/ (GET)', () => {
@@ -35,6 +39,22 @@ describe('AppController (e2e)', () => {
       status: 'ok',
       application: 'YUI DataFlow',
       version: '1.0.0',
+    });
+
+    expect(typeof response.body.timestamp).toBe('string');
+  });
+
+  it('/health/ready (GET)', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/health/ready')
+      .expect(200);
+
+    expect(response.body).toMatchObject({
+      status: 'ok',
+      services: {
+        postgres: 'up',
+        redis: 'up',
+      },
     });
 
     expect(typeof response.body.timestamp).toBe('string');
