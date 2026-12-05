@@ -1,0 +1,36 @@
+@use "../../../styles/variables" as v;
+@use "../../../styles/mixins" as m;
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: v.$spacing-2;
+
+  width: 100%;
+}
+
+.header {
+  @include m.flex-between;
+
+  flex-wrap: wrap;
+  gap: v.$spacing-2;
+
+  font-size: v.$font-size-xs;
+  color: var(--color-text-secondary);
+}
+
+.progress {
+  width: 100%;
+  height: 10px;
+
+  border: 0;
+  border-radius: v.$radius-full;
+
+  accent-color: var(--color-primary);
+
+  overflow: hidden;
+
+  &:not([value]) {
+    height: 12px;
+  }
+}

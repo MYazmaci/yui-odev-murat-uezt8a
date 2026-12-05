@@ -1,0 +1,126 @@
+@use "../../styles/variables" as v;
+@use "../../styles/mixins" as m;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: v.$spacing-6;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: v.$spacing-1;
+
+  p {
+    color: var(--color-text-secondary);
+  }
+}
+
+.card {
+  @include m.card;
+
+  display: flex;
+  flex-direction: column;
+  gap: v.$spacing-5;
+
+  padding: v.$spacing-6;
+
+  @include m.mobile {
+    padding: v.$spacing-3;
+  }
+}
+
+.dropzone {
+  @include m.flex-center;
+
+  flex-direction: column;
+  gap: v.$spacing-3;
+
+  min-height: 280px;
+  padding: v.$spacing-8;
+
+  border: 2px dashed var(--color-border);
+  border-radius: v.$radius-lg;
+  background: var(--color-surface-hover);
+
+  text-align: center;
+
+  transition:
+    background v.$transition-fast,
+    border-color v.$transition-fast;
+
+  h2 {
+    font-size: v.$font-size-lg;
+  }
+
+  p,
+  small {
+    color: var(--color-text-secondary);
+  }
+}
+
+.dragging {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.uploadIcon {
+  color: var(--color-primary);
+}
+
+.selectedFile {
+  display: flex;
+  align-items: center;
+  gap: v.$spacing-4;
+
+  padding: v.$spacing-4;
+
+  border: 1px solid var(--color-border);
+  border-radius: v.$radius-md;
+
+  > svg {
+    color: var(--color-success);
+    flex-shrink: 0;
+  }
+}
+
+.fileInfo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+
+  strong {
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    color: var(--color-text-secondary);
+  }
+}
+
+.validationError {
+  padding: v.$spacing-3;
+
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  border-radius: v.$radius-md;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: v.$spacing-3;
+}
+
+.csvExample {
+  padding: v.$spacing-4;
+
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: v.$radius-md;
+
+  overflow-wrap: anywhere;
+}

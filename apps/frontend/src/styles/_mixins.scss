@@ -1,0 +1,52 @@
+@use "variables" as v;
+
+// Ortak flex hizalama davranışını sağlar.
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// İki elemanı karşılıklı hizalar.
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+// Ortak kart görünümünü oluşturur.
+@mixin card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: v.$radius-lg;
+  box-shadow: var(--shadow-sm);
+}
+
+// Uzun metinlerin taşmasını engeller.
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Mobil ekranlar için responsive kurallar.
+@mixin mobile {
+  @media (max-width: v.$breakpoint-md) {
+    @content;
+  }
+}
+
+// Tablet ekranlar için responsive kurallar.
+@mixin tablet {
+  @media (max-width: v.$breakpoint-lg) {
+    @content;
+  }
+}
+
+// Klavye navigasyonunda görünür odak sağlar.
+@mixin focus-ring {
+  &:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+}

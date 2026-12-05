@@ -21,6 +21,7 @@
     "db:migrate": "npm run build:backend && npm run migration:run --workspace=apps/backend",
     "db:revert": "npm run build:backend && npm run migration:revert --workspace=apps/backend",
     "db:show": "npm run build:backend && npm run migration:show --workspace=apps/backend",
-    "test:database": "docker compose exec -T postgres psql -U yui_user -d yui_dataflow -v ON_ERROR_STOP=1 < scripts/database-integrity.sql"
+    "test:database": "docker compose exec -T postgres psql -U yui_user -d yui_dataflow -v ON_ERROR_STOP=1 < scripts/database-integrity.sql",
+    "test:frontend": "npm run test --workspace=apps/frontend"
   }
 }

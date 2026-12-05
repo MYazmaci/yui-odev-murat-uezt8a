@@ -239,4 +239,70 @@ describe('Imports API (e2e)', () => {
       .get('/imports?page=1&limit=500')
       .expect(400);
   });
+
+  /** TEST 13: Sistem genelindeki aktarım istatistiklerini doğrular. */
+  it('should return accurate global import statistics', async () => {
+    const before = await request(app.getHttpServer())
+      .get('/imports/statistics')
+      .expect(200);
+
+    const now = new Date();
+
+    // Aggregate sorgusunu doğrulamak için sentetik aktarım kayıtları oluşturur.
+    await repository.insert([
+      {
+        fileName: `${prefix}statistics-pending.csv`,
+        storageKey: `${randomUUID()}.csv`,
+        fileSize: '282',
+        status: ImportJobStatus.PENDING,
+        totalRows: null,
+        processedRows: 0,
+        successRows: 0,
+        errorRows: 0,
+        duplicateRows: 0,
+      },
+      {
+        fileName: `${prefix}statistics-processing.csv`,
+        storageKey: `${randomUUID()}.csv`,
+        fileSize: '282',
+        status: ImportJobStatus.PROCESSING,
+        totalRows: null,
+        processedRows: 3,
+        successRows: 1,
+        errorRows: 1,
+        duplicateRows: 1,
+        startedAt: now,
+      },
+      {
+        fileName: `${prefix}statistics-completed.csv`,
+        storageKey: `${randomUUID()}.csv`,
+        fileSize: '282',
+        status: ImportJobStatus.COMPLETED,
+        totalRows: 2,
+        processedRows: 2,
+        successRows: 2,
+        errorRows: 0,
+        duplicateRows: 0,
+        startedAt: now,
+        completedAt: now,
+      },
+    ]);
+
+    const after = await request(app.getHttpServer())
+      .get('/imports/statistics')
+      .expect(200);
+
+    expect(after.body).toEqual({
+      totalImports: before.body.totalImports + 3,
+      activeImports: before.body.activeImports + 2,
+      processedRows: before.body.processedRows + 5,
+      successRows: before.body.successRows + 3,
+      errorRows: before.body.errorRows + 1,
+      duplicateRows: before.body.duplicateRows + 1,
+    });
+
+    expect(after.body.processedRows).toBe(
+      after.body.successRows + after.body.errorRows + after.body.duplicateRows,
+    );
+  });
 });

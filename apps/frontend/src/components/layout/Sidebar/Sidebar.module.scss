@@ -1,0 +1,139 @@
+@use "../../../styles/variables" as v;
+@use "../../../styles/mixins" as m;
+
+.sidebar {
+  position: sticky;
+  top: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: v.$spacing-8;
+
+  width: v.$sidebar-width;
+  flex-shrink: 0;
+
+  height: 100vh;
+  padding: 24px 16px;
+
+  overflow-y: auto;
+
+  background: var(--color-sidebar);
+  color: var(--color-sidebar-text);
+
+  transition: width v.$transition-normal;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: v.$spacing-3;
+}
+
+.logo {
+  @include m.flex-center;
+
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+
+  border-radius: v.$radius-md;
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.brandText {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  white-space: nowrap;
+
+  strong {
+    color: var(--color-sidebar-active);
+    font-size: v.$font-size-md;
+  }
+
+  span {
+    font-size: v.$font-size-xs;
+  }
+}
+
+.navigation {
+  display: flex;
+  flex-direction: column;
+  gap: v.$spacing-2;
+}
+
+.sectionTitle {
+  padding: 0 12px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.link {
+  @include m.focus-ring;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  min-height: 46px;
+  padding: 10px 12px;
+
+  border-radius: v.$radius-md;
+
+  font-size: v.$font-size-sm;
+  font-weight: 500;
+  white-space: nowrap;
+
+  transition: background v.$transition-fast;
+
+  svg {
+    flex-shrink: 0;
+  }
+
+  &:hover {
+    background: var(--color-sidebar-hover);
+    color: var(--color-sidebar-active);
+  }
+}
+
+.active {
+  background: var(--color-sidebar-hover);
+  color: var(--color-sidebar-active);
+  box-shadow: inset 3px 0 #60a5fa;
+}
+
+.footer {
+  margin-top: auto;
+  padding: 12px;
+  font-size: v.$font-size-xs;
+}
+
+@mixin compact-sidebar {
+  width: v.$sidebar-collapsed-width;
+  padding: 24px 12px;
+
+  .brandText,
+  .sectionTitle,
+  .linkText,
+  .footerText {
+    display: none;
+  }
+
+  .brand,
+  .link {
+    justify-content: center;
+  }
+}
+
+.collapsed {
+  @include compact-sidebar;
+}
+
+@include m.mobile {
+  .sidebar {
+    @include compact-sidebar;
+  }
+}

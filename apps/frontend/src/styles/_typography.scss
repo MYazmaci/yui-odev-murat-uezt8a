@@ -1,0 +1,33 @@
+@use "variables" as v;
+
+body {
+  font-family: v.$font-family;
+  font-size: v.$font-size-sm;
+  line-height: 1.6;
+
+  background: var(--color-background);
+  color: var(--color-text);
+
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1 {
+  font-size: v.$font-size-2xl;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+h2 {
+  font-size: v.$font-size-xl;
+  font-weight: 600;
+}
+
+h3 {
+  font-size: v.$font-size-lg;
+  font-weight: 600;
+}
+
+small {
+  font-size: v.$font-size-xs;
+}
