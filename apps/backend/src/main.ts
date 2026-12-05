@@ -2,10 +2,14 @@ import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 
 import { RuntimeModule } from './runtime.module';
+
 import { EnvironmentVariables } from './config/env.validation';
 
 import { configureHttpSecurity } from './common/config/http-security.config';
 
+import { configureSwagger } from './common/config/swagger.config';
+
+/** Uygulamayı başlatır ve ortak yapılandırmaları yükler. */
 async function bootstrap() {
   const app = await NestFactory.create(RuntimeModule);
 
@@ -17,6 +21,13 @@ async function bootstrap() {
   const port = configService.getOrThrow('PORT', {
     infer: true,
   });
+
+  const environment = configService.getOrThrow('NODE_ENV', { infer: true });
+
+  // API dokümantasyonunu production dışında yayınlar.
+  if (environment !== 'production') {
+    configureSwagger(app);
+  }
 
   app.enableShutdownHooks();
 
