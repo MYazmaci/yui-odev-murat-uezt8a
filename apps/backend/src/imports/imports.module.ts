@@ -19,6 +19,9 @@ import { CustomerBatchService } from './services/customer-batch.service';
 
 import { ImportProcessingService } from './services/import-processing.service';
 
+import { ImportReportController } from './import-report.controller';
+import { ImportReportService } from './services/import-report.service';
+
 // CSV aktarım modülünün bağımlılıklarını yapılandırır.
 @Module({
   imports: [
@@ -27,7 +30,7 @@ import { ImportProcessingService } from './services/import-processing.service';
     MulterModule.register(csvUploadOptions),
   ],
 
-  controllers: [ImportsController],
+  controllers: [ImportsController, ImportReportController],
 
   providers: [
     ImportsService,
@@ -36,6 +39,7 @@ import { ImportProcessingService } from './services/import-processing.service';
     CustomerValidationService,
     CustomerBatchService,
     ImportProcessingService,
+    ImportReportService,
   ],
 
   exports: [
