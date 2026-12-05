@@ -1,0 +1,82 @@
+@use "../../../../styles/variables" as v;
+@use "../../../../styles/mixins" as m;
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: v.$spacing-4;
+
+  @include m.tablet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: v.$breakpoint-sm) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card {
+  @include m.card;
+
+  display: flex;
+  flex-direction: column;
+  gap: v.$spacing-4;
+
+  min-width: 0;
+  padding: v.$spacing-5;
+
+  transition: box-shadow v.$transition-normal;
+
+  &:hover {
+    box-shadow: var(--shadow-md);
+  }
+}
+
+.heading {
+  @include m.flex-between;
+
+  gap: v.$spacing-2;
+
+  span {
+    color: var(--color-text-secondary);
+    font-weight: 500;
+  }
+}
+
+.icon {
+  @include m.flex-center;
+
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+
+  border-radius: v.$radius-md;
+}
+
+.value {
+  font-size: v.$font-size-2xl;
+  line-height: 1.2;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.primary {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.success {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.danger {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.warning {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}

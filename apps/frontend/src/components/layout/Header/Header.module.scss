@@ -1,0 +1,116 @@
+@use "../../../styles/variables" as v;
+@use "../../../styles/mixins" as m;
+
+.header {
+  @include m.flex-between;
+
+  position: sticky;
+  top: 0;
+  z-index: v.$z-header;
+
+  min-height: v.$header-height;
+  padding: 12px 24px;
+  gap: v.$spacing-3;
+
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.left,
+.right {
+  display: flex;
+  align-items: center;
+  gap: v.$spacing-4;
+  min-width: 0;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  strong {
+    font-size: v.$font-size-md;
+  }
+
+  span {
+    font-size: v.$font-size-xs;
+    color: var(--color-text-muted);
+  }
+}
+
+.iconButton {
+  @include m.flex-center;
+  @include m.focus-ring;
+
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+
+  border: 1px solid var(--color-border);
+  border-radius: v.$radius-md;
+  background: var(--color-surface);
+
+  &:hover {
+    background: var(--color-surface-hover);
+  }
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 6px 12px;
+  border-radius: v.$radius-full;
+
+  font-size: v.$font-size-xs;
+  font-weight: 600;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.healthy {
+  color: var(--color-success);
+  background: var(--color-success-soft);
+}
+
+.unhealthy {
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+}
+
+.checking {
+  color: var(--color-info);
+  background: var(--color-info-soft);
+}
+
+@include m.mobile {
+  .header {
+    padding: 12px;
+  }
+
+  .left,
+  .right {
+    gap: v.$spacing-2;
+  }
+
+  .heading span {
+    display: none;
+  }
+
+  .status {
+    font-size: 0.7rem;
+    padding: 6px;
+  }
+
+  .heading strong {
+    font-size: v.$font-size-sm;
+  }
+}

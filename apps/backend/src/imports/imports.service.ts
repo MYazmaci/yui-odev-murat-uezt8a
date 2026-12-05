@@ -15,6 +15,8 @@ import { CsvValidationService } from './services/csv-validation.service';
 
 import { calculateImportProgress } from './utils/import-progress.util';
 
+import type { ImportStatistics } from './interfaces/import-statistics.interface';
+
 @Injectable()
 export class ImportsService {
   private readonly logger = new Logger(ImportsService.name);
@@ -93,6 +95,55 @@ export class ImportsService {
         totalPages: Math.ceil(total / limit),
       },
     };
+  }
+
+  /** Sistem genelindeki aktarım istatistiklerini hesaplar. */
+  async getStatistics(): Promise<ImportStatistics> {
+    const [result] = await this.importJobRepository.query(
+      `
+      SELECT
+        COUNT(*) AS "totalImports",
+
+        COUNT(*) FILTER (
+          WHERE status IN ($1, $2)
+        ) AS "activeImports",
+
+        COALESCE(SUM(processed_rows), 0)
+          AS "processedRows",
+
+        COALESCE(SUM(success_rows), 0)
+          AS "successRows",
+
+        COALESCE(SUM(error_rows), 0)
+          AS "errorRows",
+
+        COALESCE(SUM(duplicate_rows), 0)
+          AS "duplicateRows"
+
+      FROM import_jobs
+    `,
+      [ImportJobStatus.PENDING, ImportJobStatus.PROCESSING],
+    );
+
+    const statistics: ImportStatistics = {
+      totalImports: Number(result.totalImports),
+      activeImports: Number(result.activeImports),
+      processedRows: Number(result.processedRows),
+      successRows: Number(result.successRows),
+      errorRows: Number(result.errorRows),
+      duplicateRows: Number(result.duplicateRows),
+    };
+
+    // JavaScript sayı sınırında hassasiyet kaybını önler.
+    if (
+      !Object.values(statistics).every(
+        (value) => Number.isSafeInteger(value) && value >= 0,
+      )
+    ) {
+      throw new Error('Invalid import statistics');
+    }
+
+    return statistics;
   }
 
   /** Benzersiz aktarım numarasına göre işlem detayını getirir. */

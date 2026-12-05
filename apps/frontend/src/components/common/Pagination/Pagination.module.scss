@@ -1,0 +1,26 @@
+@use "../../../styles/variables" as v;
+@use "../../../styles/mixins" as m;
+
+.pagination {
+  @include m.flex-between;
+
+  flex-wrap: wrap;
+  gap: v.$spacing-4;
+  padding: v.$spacing-4 0;
+
+  font-size: v.$font-size-sm;
+
+  @include m.mobile {
+    justify-content: center;
+  }
+}
+
+.info {
+  color: var(--color-text-secondary);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: v.$spacing-3;
+}

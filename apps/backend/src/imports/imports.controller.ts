@@ -46,6 +46,12 @@ export class ImportsController {
     return this.importsService.findAll(page, limit);
   }
 
+  /** Sistem genelindeki aktarım istatistiklerini getirir. */
+  @Get('statistics')
+  async getStatistics() {
+    return this.importsService.getStatistics();
+  }
+
   /** Benzersiz aktarım numarasına göre işlem detayını getirir. */
   @Get(':id')
   async findOne(

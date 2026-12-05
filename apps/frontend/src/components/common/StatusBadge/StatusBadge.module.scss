@@ -1,0 +1,43 @@
+@use "../../../styles/variables" as v;
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 5px 10px;
+
+  border-radius: v.$radius-full;
+  font-size: v.$font-size-xs;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pending,
+.partially_completed {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.processing {
+  background: var(--color-info-soft);
+  color: var(--color-info);
+}
+
+.completed {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.failed {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
