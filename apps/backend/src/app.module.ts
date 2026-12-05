@@ -15,6 +15,11 @@ import { DatabaseModule } from './database/database.module';
 
 import { ImportsModule } from './imports/imports.module';
 
+import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
+
+import { APP_GUARD, APP_FILTER } from '@nestjs/core';
+
+import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -30,6 +35,13 @@ import { ImportsModule } from './imports/imports.module';
       useFactory: createDatabaseConfig,
     }),
 
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60_000,
+        limit: 120,
+      },
+    ]),
+
     DatabaseModule,
     RedisModule,
     HealthModule,
@@ -37,6 +49,16 @@ import { ImportsModule } from './imports/imports.module';
   ],
 
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+    {
+      provide: APP_FILTER,
+      useClass: GlobalExceptionFilter,
+    },
+  ],
 })
 export class AppModule {}

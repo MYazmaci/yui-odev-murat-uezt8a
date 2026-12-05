@@ -2,17 +2,22 @@ import {
   Controller,
   DefaultValuePipe,
   Get,
+  Logger,
   Param,
   ParseIntPipe,
   ParseUUIDPipe,
   Query,
-  StreamableFile,
+  Res,
 } from '@nestjs/common';
+
+import type { Response } from 'express';
+import { pipeline } from 'node:stream/promises';
 
 import { ImportReportService } from './services/import-report.service';
 
 @Controller('imports/:id')
 export class ImportReportController {
+  private readonly logger = new Logger(ImportReportController.name);
   constructor(private readonly importReportService: ImportReportService) {}
 
   /** Aktarıma ait hata kayıtlarını listeler. */
@@ -43,19 +48,50 @@ export class ImportReportController {
   }
 
   /** Hata kayıtlarını indirilebilir CSV dosyası olarak döndürür. */
+  /** Hata raporunu stream olarak gönderir ve bağlantı kaynaklarını yönetir. */
   @Get('errors/export')
   async exportErrors(
     @Param('id', new ParseUUIDPipe({ version: '4' }))
     id: string,
 
     @Query('errorType')
-    errorType?: string,
-  ): Promise<StreamableFile> {
+    errorType: string | undefined,
+
+    @Res()
+    response: Response,
+  ): Promise<void> {
     const stream = await this.importReportService.exportErrors(id, errorType);
 
-    return new StreamableFile(stream, {
-      type: 'text/csv; charset=utf-8',
-      disposition: `attachment; filename="import-${id}-errors.csv"`,
-    });
+    // Rapor hazırlanmadan bağlantı kapatılmış olabilir.
+    if (response.destroyed) {
+      stream.destroy();
+      return;
+    }
+
+    response.setHeader('Content-Type', 'text/csv; charset=utf-8');
+
+    response.setHeader(
+      'Content-Disposition',
+      `attachment; filename="import-${id}-errors.csv"`,
+    );
+
+    response.setHeader('Cache-Control', 'no-store');
+
+    try {
+      // Backpressure ve stream kaynaklarının temizlenmesini yönetir.
+      await pipeline(stream, response);
+    } catch {
+      this.logger.warn(
+        JSON.stringify({
+          requestId: response.locals.requestId,
+          importJobId: id,
+          event: 'csv_export_interrupted',
+        }),
+      );
+
+      if (!response.destroyed) {
+        response.destroy();
+      }
+    }
   }
 }
