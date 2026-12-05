@@ -10,6 +10,7 @@ The system supports up to **1,000,000 data records per import** and **512 MiB pe
 
 ## Contents
 
+- [Quick start — Docker release](#quick-start--docker-release)
 - [Features](#features)
 - [Architecture](#architecture)
 - [Technology stack](#technology-stack)
@@ -20,6 +21,93 @@ The system supports up to **1,000,000 data records per import** and **512 MiB pe
 - [Performance](#performance)
 - [Security and limitations](#security-and-limitations)
 - [Repository guide](#repository-guide)
+
+## Quick start — Docker release
+
+The recommended assessment setup runs the complete application in four containers: Nginx serving the compiled React dashboard, the NestJS API and background worker, PostgreSQL 16, and Redis 7. No host Node.js or npm installation is required for this path.
+
+### Prerequisites
+
+- Docker Engine or Docker Desktop with Docker Compose v2 (the verified release environment used Docker Compose 2.29.7).
+- Internet access for the initial image pulls and dependency installation.
+- Available disk space, memory and local TCP port 8080.
+- An authorized local checkout of this repository.
+
+From the repository root, run:
+
+```bash
+docker compose -f docker-compose.release.yml up -d --build --wait
+```
+
+This builds both application images, starts PostgreSQL and Redis, applies TypeORM migrations automatically, and starts the backend and frontend in dependency order. Compose waits for container health checks to succeed. The development Compose file remains independent of the release configuration.
+
+| Resource | Address |
+| --- | --- |
+| Dashboard | http://localhost:8080 |
+| Frontend health | http://localhost:8080/healthz |
+| API base | http://localhost:8080/api |
+| Backend liveness | http://localhost:8080/api/health |
+| Infrastructure readiness | http://localhost:8080/api/health/ready |
+| Import statistics | http://localhost:8080/api/imports/statistics |
+
+Only Nginx is published to the host, bound to `127.0.0.1:8080`. The backend, PostgreSQL and Redis communicate over the Compose network; their service ports are not published by the release file. Nginx serves the React build, supports client-side routing, and removes the `/api/` prefix when forwarding requests to NestJS. Upload request buffering and response buffering are disabled on the API proxy. The proxy allows a 520 MiB request body to accommodate the application's 512 MiB CSV limit plus multipart overhead.
+
+The backend runs as the non-root `node` user (UID 1000) with `NODE_ENV=production` and `no-new-privileges`. Swagger is disabled in this mode; the checked-in [OpenAPI document](docs/openapi.json) remains available for review. The Nginx image uses its standard runtime configuration.
+
+The Compose file includes a local-only database password default for demonstration. To override it on a new release database, set `YUI_RELEASE_DB_PASSWORD` in the shell or local `.env` before startup. Do not commit real secrets. Changing the variable alone does not rotate credentials in an already initialized PostgreSQL volume.
+
+### Check the deployment
+
+```bash
+docker compose -f docker-compose.release.yml ps
+curl -fsS http://localhost:8080/healthz
+curl -fsS http://localhost:8080/api/health
+curl -fsS http://localhost:8080/api/health/ready
+curl -fsS http://localhost:8080/api/imports/statistics
+```
+
+All four containers should be healthy. On a fresh release database, all import counters should be zero. If startup fails, inspect the service logs:
+
+```bash
+docker compose -f docker-compose.release.yml logs --tail=100 backend
+docker compose -f docker-compose.release.yml logs --tail=100 frontend
+```
+
+### Run a sample import
+
+Open the dashboard and upload `samples/customers-10000.csv` using **Yeni Aktarım**. Alternatively, run the following once:
+
+```bash
+curl -fsS -F 'file=@samples/customers-10000.csv' \
+  http://localhost:8080/api/imports/upload
+```
+
+Use the returned job UUID to inspect its progress, summary and rejection report. For the full API examples below, substitute `http://localhost:8080/api` for the direct development backend base URL `http://localhost:3000`.
+
+On an empty release database, the first sample import is expected to complete with 10,000 successful rows and no rejections. Uploading the identical sample again is expected to report 10,000 duplicates without increasing the customer count. Wait for each import to reach a terminal state before checking the final statistics. These are expected outcomes, not additional benchmark measurements.
+
+```bash
+curl -fsS http://localhost:8080/api/imports/statistics
+docker compose -f docker-compose.release.yml exec -T postgres \
+  psql -U yui_user -d yui_dataflow -c \
+  'SELECT COUNT(*) AS total_customers, COUNT(DISTINCT customer_id) AS unique_customer_ids, COUNT(DISTINCT national_id) AS unique_national_ids FROM customers;'
+```
+
+### Stop, restart and retain data
+
+```bash
+docker compose -f docker-compose.release.yml stop
+# Resume existing containers without rebuilding:
+docker compose -f docker-compose.release.yml up -d --no-build --wait
+```
+
+The release stack has three project-scoped named volumes (`postgres_data`, `redis_data`, `uploads_data`) for database records, Redis AOF persistence and uploaded CSV files. The default project name is `yui-dataflow-release`. These volumes are separate from the development and benchmark environments. `docker compose -f docker-compose.release.yml down` removes release containers and their network, but retains named volumes by default. Do not add `-v` unless you intentionally want to delete all release data.
+
+### Release verification
+
+On December 5, 2026, the release was verified on a MacBook Air M1 with 8 GB RAM: both application images built successfully, and a fresh release startup created all three named volumes, applied the initial migration and reached healthy status for all four services. The Nginx-proxied liveness, readiness and statistics endpoints responded successfully; PostgreSQL contained the four expected tables and initially zero customers/import jobs. The backend's non-root user and writable upload volume were checked inside the running container. A subsequent Compose build/start completed successfully using cached build layers and again reached four healthy services.
+
+The initially observed image sizes were 551 MB for the backend and 101 MB for the frontend, as reported by `docker images` on the test host. These are local image size observations, not transfer sizes or deployment resource requirements. The automated test counts and performance measurements are documented separately below; this Docker verification does not constitute an additional full automated regression, clean-cache rebuild, or security audit.
 
 ## Features
 
@@ -91,7 +179,7 @@ See [Architecture](docs/ARCHITECTURE.md) and [Database design](docs/DATABASE.md)
 | UI | Sass / SCSS Modules, Lucide React, custom components |
 | API documentation | Swagger / OpenAPI |
 | Tests | Jest, Supertest, Vitest, React Testing Library, SQL integrity checks |
-| Development infrastructure | Docker Compose, npm workspaces, Git |
+| Development and release infrastructure | Docker Compose, multi-stage Dockerfiles, Nginx, npm workspaces, Git |
 
 ## Local development
 
@@ -102,7 +190,7 @@ See [Architecture](docs/ARCHITECTURE.md) and [Database design](docs/DATABASE.md)
 - Docker Engine or Docker Desktop with Docker Compose v2.
 - Available local ports 3000, 5173, 5432 and 6379.
 
-Commands below are run from the repository root. The current Compose development configuration starts PostgreSQL and Redis; the application processes are started separately. Full application containerization is tracked as the final release step.
+Commands below are run from the repository root. The development Compose configuration starts PostgreSQL and Redis; the application processes are started separately. For the fully containerized assessment setup, use the [Docker release quick start](#quick-start--docker-release) instead.
 
 ### 1. Install dependencies and configure the environment
 
@@ -180,7 +268,7 @@ The repository includes [a synthetic 10,000-record sample](samples/customers-100
 
 Open the dashboard and select **Yeni Aktarım**, choose the sample CSV, then click **Aktarımı Başlat**. The detail page tracks the job until it reaches a terminal state. Inspect the summary and rejected records after processing completes.
 
-Alternatively, upload using the REST API:
+Alternatively, upload using the direct development REST API. In the Docker release, replace `http://localhost:3000` with `http://localhost:8080/api` throughout these examples:
 
 ```bash
 curl -fsS -F 'file=@samples/customers-10000.csv' \
@@ -210,6 +298,8 @@ Customer ID,First Name,Last Name,National ID,Email,Phone,Birth Date,Created Date
 The upload checks file size and headers; background processing checks individual records and enforces the row-count limit. Malformed input can fail the import after earlier batches have been committed. See [API documentation](docs/API.md) for details.
 
 ## REST API
+
+Paths below are relative to the backend base URL: `http://localhost:3000` for local development or `http://localhost:8080/api` for the Docker release.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
@@ -284,14 +374,16 @@ These are single-run measurements on the documented host, not production SLAs or
 
 ## Security and limitations
 
-Implemented measures include Helmet, restricted development CORS, request identifiers, application-local rate limiting, upload validation, parameterized SQL, database constraints, centralized sanitized errors and CSV formula-injection mitigation. Swagger is disabled by default when `NODE_ENV=production`.
+Implemented measures include Helmet, restricted development CORS, request identifiers, application-local rate limiting, upload validation, parameterized SQL, database constraints, centralized sanitized errors and CSV formula-injection mitigation. Swagger is disabled by default when `NODE_ENV=production`. The release binds the frontend to loopback, uses a non-root backend and keeps database, queue and API service ports internal to the Compose network.
 
 On December 5, 2026, removing the unused `@nestjs/mau` development dependency and its deployment script reduced the full npm audit findings from 25 (3 low, 20 moderate, 2 high) to 20 (1 low, 19 moderate, 0 high). The production dependency audit (`npm audit --omit=dev`) reported zero known vulnerabilities both before and after the change. Remaining findings involve `glob` and `minimatch` in development tooling dependency chains. Forced breaking upgrades were not applied; compatible updates remain follow-up work. This audit snapshot is not a guarantee of security.
 
 Current limitations include:
 
 - No authentication, role-based authorization or tenant isolation; local demo only.
-- No distributed rate limiter, automated file retention or per-user resource quotas.
+- No distributed rate limiter, automated file retention or per-user resource quotas. The release proxy can cause requests from different clients to share a backend rate-limit identity; trusted-proxy configuration and per-client rate limiting would need explicit design for a public deployment.
+- Release configuration is for local HTTP demonstration, not an internet-facing deployment. TLS termination, secret management, database least-privilege roles, backup/restore procedures, image vulnerability scanning and production monitoring require additional work.
+- Automatic startup migration is designed for the single backend service in this stack, not concurrent migration execution by independently scaled replicas.
 - Batch-level commits are not rolled back across an entire failed file.
 - No guarantee of exactly-once processing or recovery from arbitrary infrastructure failure; additional worker ownership fencing and recovery testing are needed.
 - Local file storage must remain accessible to the worker. Multi-host deployment requires additional storage and coordination design.
@@ -305,9 +397,12 @@ See [SECURITY.md](docs/SECURITY.md) for details and deployment recommendations.
 ```text
 apps/
   backend/                 NestJS API, dispatcher, worker and database code
+    Dockerfile             Multi-stage non-root backend runtime image
     src/                   Application modules, entities and migrations
     test/                  HTTP and runtime integration tests
   frontend/                React dashboard, state, features and UI tests
+    Dockerfile             Multi-stage React build and Nginx runtime
+    nginx.conf             SPA routing and API reverse proxy
 scripts/                   Database integrity and benchmark tools
 samples/                   Synthetic CSV sample
   customers-10000.csv
@@ -319,9 +414,34 @@ docs/
   openapi.json             Generated API contract snapshot
 PERFORMANCE.md             Benchmark methodology and measured results
 docker-compose.yml         Local PostgreSQL and Redis infrastructure
+docker-compose.release.yml Full-stack local assessment release
+.dockerignore              Docker build-context exclusions
 docker-compose.runtime-test.yml  Isolated integration infrastructure
 .env.example               Local environment template
 package.json               npm workspace scripts
 ```
 
 The code and technical documentation are intended to be reviewed together. Migration files are the source of truth for the physical database schema; controller/DTO definitions and the generated OpenAPI document describe the HTTP contract. Regenerate the OpenAPI snapshot when those contracts change.
+
+## Release verification
+
+The Docker release environment was verified on December 5, 2026.
+
+| Verification | Result |
+| --- | --- |
+| Container health checks | 4/4 healthy |
+| Automatic database migration | Passed |
+| Backend non-root execution | UID 1000 |
+| Upload volume write access | Passed |
+| Nginx reverse proxy | Passed |
+| Total imports | 2 |
+| Processed records | 20,000 |
+| Successful customer records | 10,000 |
+| Duplicate records rejected | 10,000 |
+| Validation errors | 0 |
+| Active imports after completion | 0 |
+
+The same synthetic 10,000-record CSV was imported twice.
+The observed statistics confirm that duplicate customer
+identifiers were rejected without increasing the successful
+record count.
