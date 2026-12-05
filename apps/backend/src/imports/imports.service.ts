@@ -13,6 +13,8 @@ import { ImportJob } from '../database/entities/import-job.entity';
 import { ImportJobStatus } from '../database/enums/import-job-status.enum';
 import { CsvValidationService } from './services/csv-validation.service';
 
+import { calculateImportProgress } from './utils/import-progress.util';
+
 @Injectable()
 export class ImportsService {
   private readonly logger = new Logger(ImportsService.name);
@@ -115,21 +117,28 @@ export class ImportsService {
   }
 
   /** API cevabına yalnızca paylaşılması gereken alanları ekler. */
+  /** Aktarım kaydını istatistikleriyle birlikte API yanıtına dönüştürür. */
   private toResponse(job: ImportJob) {
     return {
       id: job.id,
       fileName: job.fileName,
       fileSize: job.fileSize,
       status: job.status,
+
       totalRows: job.totalRows,
       processedRows: job.processedRows,
       successRows: job.successRows,
       errorRows: job.errorRows,
       duplicateRows: job.duplicateRows,
+
       uploadedAt: job.uploadedAt,
       startedAt: job.startedAt,
       completedAt: job.completedAt,
       updatedAt: job.updatedAt,
+
+      failureReason: job.failureReason,
+
+      progress: calculateImportProgress(job),
     };
   }
 }
