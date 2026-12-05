@@ -1,0 +1,113 @@
+name: yui-dataflow-release
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: yui_dataflow
+      POSTGRES_USER: yui_user
+      POSTGRES_PASSWORD: ${YUI_RELEASE_DB_PASSWORD:-yui_release_local_password}
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+    command: redis-server --appendonly yes --maxmemory-policy noeviction
+
+    volumes:
+      - redis_data:/data
+
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    image: yui-dataflow-backend:1.0.0
+
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 120s
+
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: yui_dataflow
+      DB_USER: yui_user
+      DB_PASSWORD: ${YUI_RELEASE_DB_PASSWORD:-yui_release_local_password}
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+
+    command:
+      - sh
+      - -c
+      - npm run migration:run && exec node dist/main.js
+
+    volumes:
+      - uploads_data:/app/uploads
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+    security_opt:
+      - no-new-privileges:true
+
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/health/ready',{signal:AbortSignal.timeout(4000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  frontend:
+    image: yui-dataflow-frontend:1.0.0
+
+    build:
+      context: .
+      dockerfile: apps/frontend/Dockerfile
+
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:8080:80"
+
+    depends_on:
+      backend:
+        condition: service_healthy
+        restart: true
+
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+  redis_data:
+  uploads_data:
