@@ -15,12 +15,20 @@ import { FileInterceptor } from '@nestjs/platform-express';
 
 import { ImportsService } from './imports.service';
 
+import { Throttle } from '@nestjs/throttler';
+
 @Controller('imports')
 export class ImportsController {
   constructor(private readonly importsService: ImportsService) {}
 
   /** CSV dosyasını yükler ve yeni aktarım kaydı oluşturur. */
   @Post('upload')
+  @Throttle({
+    default: {
+      limit: 20,
+      ttl: 60_000,
+    },
+  })
   @UseInterceptors(FileInterceptor('file'))
   async upload(@UploadedFile() file?: Express.Multer.File) {
     return this.importsService.createImport(file);

@@ -3,6 +3,7 @@ import { createReadStream } from 'node:fs';
 import { parse } from 'csv-parse';
 
 import { CsvRecord } from '../interfaces/csv-record.interface';
+import { createUtf8ValidationStream } from '../utils/utf8-validation.util';
 
 import {
   CSV_REQUIRED_HEADERS,
@@ -31,12 +32,20 @@ export class CsvReaderService {
       max_record_size: CSV_MAX_RECORD_SIZE,
     });
 
+    const utf8Validator = createUtf8ValidationStream();
+
     // Dosya okuma hatalarını parser katmanına iletir.
     source.on('error', (error) => {
       parser.destroy(error);
     });
 
-    source.pipe(parser);
+    // UTF-8 doğrulama hatalarını CSV parser'a iletir.
+    utf8Validator.on('error', (error) => {
+      parser.destroy(error);
+    });
+
+    // Dosyayı önce doğrular, ardından CSV parser'a aktarır.
+    source.pipe(utf8Validator).pipe(parser);
 
     let rowNumber = 0;
 
@@ -70,6 +79,7 @@ export class CsvReaderService {
     } finally {
       // Başarı veya hata durumunda stream kaynaklarını kapatır.
       source.destroy();
+      utf8Validator.destroy();
       parser.destroy();
     }
   }
