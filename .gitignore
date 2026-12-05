@@ -29,3 +29,6 @@ uploads/
 
 # TypeScript build cache
 *.tsbuildinfo
+
+# Generated benchmark files
+benchmark-output/
