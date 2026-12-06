@@ -12,6 +12,8 @@ import { ImportDetail } from "../pages/ImportDetail/ImportDetail";
 
 import { SystemHealth } from "../pages/SystemHealth/SystemHealth";
 
+import { Documentation } from "../pages/Documentation/Documentation";
+
 // Geçersiz adresler için bilgilendirme ekranı oluşturur.
 function NotFound() {
   return (
@@ -40,6 +42,8 @@ export function AppRouter() {
           <Route path="imports/:id" element={<ImportDetail />} />
 
           <Route path="system-health" element={<SystemHealth />} />
+
+          <Route path="documentation" element={<Documentation />} />
 
           <Route path="*" element={<NotFound />} />
         </Route>

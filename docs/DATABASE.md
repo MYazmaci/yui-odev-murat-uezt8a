@@ -1,5 +1,7 @@
 # YUI DataFlow — Database Design
 
+[English](DATABASE.md) | [Türkçe](DATABASE.tr.md)
+
 PostgreSQL is the authoritative store for import metadata, valid customers and rejection records. TypeORM entities and explicit migrations define the schema. The initial migration is located under `apps/backend/src/database/migrations/`. Automatic schema synchronization is disabled; apply migrations before running the application.
 
 ## Logical model

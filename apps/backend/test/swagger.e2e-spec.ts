@@ -180,4 +180,44 @@ describe('Swagger API Documentation (e2e)', () => {
     expect(operation.responses['400']).toBeDefined();
     expect(operation.responses['404']).toBeDefined();
   });
+
+  /** TEST 7: İngilizce alternatif adres mevcut sözleşmeyi korur. */
+  it('should expose the English documentation alias', async () => {
+    const original = await getDocument();
+    const alias = await request(app.getHttpServer())
+      .get('/docs/en/openapi.json')
+      .expect(200);
+    expect(alias.body).toEqual(original);
+  });
+
+  /** TEST 8: Türkçe belge API sözleşmesini değiştirmez. */
+  it('should translate documentation without changing API contracts', async () => {
+    const original = await getDocument();
+    const response = await request(app.getHttpServer())
+      .get('/docs/tr/openapi.json')
+      .expect(200);
+    const translated = response.body;
+    expect(translated.info.title).toBe('YUI DataFlow API Dokümantasyonu');
+    expect(translated.paths['/imports/upload'].post.summary)
+      .toBe('Müşteri CSV dosyası yükle');
+    expect(translated.paths['/imports/upload'].post.tags).toEqual(['Aktarımlar']);
+
+    // Yalnızca sunum metinleri ve tag adları karşılaştırma dışında bırakılır.
+    function contract(value: unknown): unknown {
+      if (Array.isArray(value)) return value.map(contract);
+      if (value === null || typeof value !== 'object') return value;
+      return Object.fromEntries(Object.entries(value)
+        .filter(([key]) => !['title', 'summary', 'description', 'tags'].includes(key))
+        .map(([key, child]) => [key, contract(child)]));
+    }
+    expect(contract(translated)).toEqual(contract(original));
+  });
+
+  /** TEST 9: Her iki dilde Swagger UI açılır. */
+  it('should serve both language-specific Swagger UI pages', async () => {
+    const english = await request(app.getHttpServer()).get('/docs/en/').expect(200);
+    const turkish = await request(app.getHttpServer()).get('/docs/tr/').expect(200);
+    expect(english.text).toContain('YUI DataFlow API Documentation');
+    expect(turkish.text).toContain('YUI DataFlow API Dokümantasyonu');
+  });
 });
