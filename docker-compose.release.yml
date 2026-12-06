@@ -47,6 +47,7 @@ services:
 
     environment:
       NODE_ENV: production
+      SWAGGER_ENABLED: "${YUI_RELEASE_SWAGGER_ENABLED:-true}"
       PORT: "3000"
       DB_HOST: postgres
       DB_PORT: "5432"

@@ -1,5 +1,7 @@
 # YUI DataFlow — Security
 
+[English](SECURITY.md) | [Türkçe](SECURITY.tr.md)
+
 ## Implemented controls
 
 - Helmet HTTP security headers and restricted development CORS configuration.
@@ -9,7 +11,7 @@
 - Field-level validation and normalization, parameterized SQL, database uniqueness and foreign-key constraints, and transaction-level integrity.
 - UUID-based internal storage names; storage identifiers are excluded from normal import responses.
 - CSV formula injection mitigation and CSV escaping for error reports. Error reports do not include raw rejected customer data.
-- Swagger documentation is disabled in production by the current bootstrap configuration. Documentation routes are not protected merely by controller guards.
+- Swagger is disabled by default in production bootstrap unless `SWAGGER_ENABLED=true`. The loopback-only assessment release opts in by default (`YUI_RELEASE_SWAGGER_ENABLED=false` disables it). UI submission methods are disabled; documentation routes are not protected merely by controller guards.
 
 These controls mitigate specific risks; they are not a substitute for authentication, authorization or a security assessment.
 

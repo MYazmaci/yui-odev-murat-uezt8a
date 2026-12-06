@@ -1,6 +1,8 @@
 # YUI DataFlow — System Architecture
 
-YUI DataFlow is a technical assessment implementation of asynchronous customer CSV ingestion, supporting up to 1,000,000 data records and 512 MiB per file. It separates HTTP upload acceptance from background processing. The React interface is in Turkish; API and repository documentation are in English.
+[English](ARCHITECTURE.md) | [Türkçe](ARCHITECTURE.tr.md)
+
+YUI DataFlow is a technical assessment implementation of asynchronous customer CSV ingestion, supporting up to 1,000,000 data records and 512 MiB per file. It separates HTTP upload acceptance from background processing. The React interface is in Turkish; API documentation and repository guides are available in English and Turkish.
 
 ## Components and boundaries
 
@@ -24,7 +26,7 @@ flowchart TD
 - **HTTP layer:** NestJS controllers, multipart upload interceptor, request identifiers, validation, rate limiting and centralized exception handling.
 - **Persistence:** PostgreSQL and TypeORM; explicit migrations, database integrity constraints and parameterized SQL for bulk insertion and aggregate reports.
 - **Execution:** Redis and BullMQ schedule background jobs. The dispatcher reconciles persisted jobs with queue state. In the current runtime, the HTTP application, dispatcher and worker run in the same backend process; they are logical components, not independently deployed microservices.
-- **Presentation:** React, TypeScript, Redux Toolkit, RTK Query, React Router, Vite, Lucide React and custom Sass/SCSS Modules. The UI has reusable components, light/dark themes, import history, upload, detail, reports and infrastructure health views.
+- **Presentation:** React, TypeScript, Redux Toolkit, RTK Query, React Router, Vite, Lucide React and custom Sass/SCSS Modules. The UI has reusable components, light/dark themes, import history, upload, detail, reports, infrastructure health and a bilingual documentation view with diagrams.
 - **Tooling:** npm workspaces, Docker Compose, Jest, Supertest, Vitest and React Testing Library.
 
 ## Import lifecycle
@@ -88,7 +90,7 @@ Redux Toolkit owns shared UI state (theme and sidebar). RTK Query owns remote qu
 
 ## Security and operational scope
 
-See [SECURITY.md](SECURITY.md). The current project is a local technical assessment, not an authenticated multi-tenant service. Swagger is enabled outside production by the current bootstrap configuration. The final Docker deployment configuration is handled separately.
+See [SECURITY.md](SECURITY.md). The current project is a local technical assessment, not an authenticated multi-tenant service. Swagger is enabled outside production or with `SWAGGER_ENABLED=true`. The local release opts in by default and binds Nginx to loopback. The docs UI disables API submission methods; this is not access control.
 
 ## Performance evidence
 
@@ -101,3 +103,242 @@ See [PERFORMANCE.md](../PERFORMANCE.md) for methodology, timing definitions, env
 The project uses backend unit tests, HTTP E2E tests, SQL integrity checks, isolated runtime integration tests, frontend unit/component tests and OpenAPI contract checks. As of December 5, 2026, the reported cumulative successful total is 207 checks across the existing suites (91 backend unit, 56 backend E2E, 7 SQL, 3 runtime and 50 frontend). These suites were run at different points during implementation; this is not a single fresh full-release test run. Browser-based E2E coverage is not implemented.
 
 PostgreSQL was chosen for integrity and transactional bulk insertion. Redis/BullMQ separates job execution from upload requests. Disk storage and incremental parsing reduce buffering costs. Moderate batch size and limited worker concurrency trade maximum parallelism for controlled resource consumption. Local storage and a single runtime simplify an assessment deployment but limit horizontal scaling. Authentication, centralized monitoring, retention, distributed rate limiting, additional failure recovery and multi-instance performance tests are future work.
+
+## Detailed flowcharts
+
+### Full system architecture
+
+```mermaid
+flowchart TD
+    U["Browser"] --> N["Nginx :80 · host 127.0.0.1:8080"]
+    N --> F["React SPA"]
+    F -->|/api| N
+    N -->|"strip /api"| A["NestJS API :3000"]
+    subgraph B["Single backend runtime"]
+      A --> H["Health / Readiness"]
+      A --> S["Swagger EN / TR"]
+      A --> I["ImportsService"]
+      A --> R["ImportReportService"]
+      D["ImportDispatcherService"] --> QP["ImportQueueService"]
+      W["ImportProcessor"] --> P["ImportProcessingService"]
+      P --> C["CsvReaderService"]
+      C --> V["CustomerValidationService"]
+      V --> T["CustomerBatchService"]
+    end
+    I -->|pending| DB[(PostgreSQL)]
+    I --> FS[(Uploads volume)]
+    D -->|reconcile| DB
+    QP --> Q[(Redis / BullMQ)]
+    Q -->|job UUID| W
+    FS --> C
+    T -->|transaction| DB
+    R --> DB
+    H --> DB
+    H --> Q
+```
+
+### Backend module dependencies
+
+```mermaid
+flowchart TD
+    RuntimeModule --> AppModule
+    RuntimeModule --> ImportWorkerModule
+    AppModule --> ConfigModule
+    AppModule --> TypeOrmModule
+    AppModule --> DatabaseModule
+    AppModule --> RedisModule
+    AppModule --> HealthModule
+    AppModule --> ImportsModule
+    AppModule --> ThrottlerModule
+    ImportWorkerModule --> QueueModule
+    ImportWorkerModule --> ImportsModule
+    ImportWorkerModule --> Dispatcher[ImportDispatcherService]
+    ImportWorkerModule --> Processor[ImportProcessor]
+    DatabaseModule --> TypeOrmModule
+    QueueModule --> BullModule
+```
+
+### Frontend state and routing
+
+```mermaid
+flowchart TD
+    Root[React root] --> Router[AppRouter / MainLayout]
+    Root --> Store[Redux store]
+    Router --> Pages[Dashboard / NewImport / History / Detail / Health / Documentation]
+    Store --> UI[ui.slice - theme and sidebar]
+    Store --> RTK[baseApi - RTK Query]
+    Pages -->|queries and mutations| RTK
+    Pages -->|shared UI| UI
+    RTK --> Proxy["/api proxy"]
+    Pages -->|local file state| File[File selection]
+    Pages -->|URL params| Params[Pagination and filters]
+    RTK --> Cache[Cache / polling / invalidation]
+    Pages -->|documentation links| SW[Swagger EN / TR]
+```
+
+### CSV import algorithm
+
+```mermaid
+flowchart TD
+    U[Upload multipart file] --> M[Multer - disk storage]
+    M --> H{Valid file and header?}
+    H -->|No| Reject[Reject request / best-effort cleanup]
+    H -->|Yes| J[Persist pending job]
+    J --> Accepted[HTTP 201 - accepted]
+    J --> D[Dispatcher]
+    D --> Q[BullMQ job]
+    Q --> W[Worker - startImport]
+    W --> R[Read logical CSV record / UTF-8]
+    R --> CP{Already committed?}
+    CP -->|Yes| Next{More records?}
+    CP -->|No| V[Validate and normalize]
+    V --> B[Collect result in batch]
+    B --> Full{500 records?}
+    Full -->|Yes| Tx[processBatch / commit]
+    Full -->|No| Next
+    Tx --> Next
+    Next -->|Yes| R
+    Next -->|No| Flush[Commit remaining batch if any]
+    Flush --> EOF[completeImport - total rows known]
+    EOF --> Rej{Any rejection?}
+    Rej -->|No| Done[completed]
+    Rej -->|Yes| Partial[partially_completed]
+    W -.->|fatal processing error| Failed[failed]
+    R -.->|fatal parse error| Failed
+    Tx -.->|unrecoverable error| Failed
+```
+
+### Queue and dispatcher lifecycle
+
+```mermaid
+flowchart TD
+    Start[Bootstrap / timer] --> Scan["Scan pending / processing · UUID keyset · limit 100"]
+    Scan --> State{BullMQ state}
+    State -->|unknown + pending| Enqueue[enqueueIfMissing - job ID equals import UUID]
+    State -->|failed or completed| Fail[Conditional failed update for nonterminal DB job]
+    State -->|other states| Keep[No state change]
+    Enqueue --> Next[Next job / next scan]
+    Fail --> Next
+    Keep --> Next
+    Next -->|2 seconds after cycle| Scan
+    Enqueue --> Q[(customer-imports)]
+    Q --> W[process-csv / concurrency 2 / attempts 1]
+```
+
+### Transaction and duplicate detection
+
+```mermaid
+flowchart TD
+    A[Validate batch size and order] --> B[BEGIN / SELECT FOR UPDATE]
+    B --> C{Job processing and checkpoint valid?}
+    C -->|fully replayed batch| S[Return existing counters / no inserts]
+    C -->|invalid| R[Rollback / error]
+    C -->|next contiguous batch| D[Split valid and invalid records]
+    D --> E[Bulk INSERT ON CONFLICT DO NOTHING RETURNING row numbers]
+    E --> F[Valid records not returned become duplicates]
+    F --> G[Bulk insert validation and duplicate errors]
+    G --> H[Update all job counters]
+    H --> I[COMMIT]
+    E -.-> R
+    G -.-> R
+    H -.-> R
+    R --> J{Retryable SQLSTATE and attempts left?}
+    J -->|Yes| K[Bounded backoff and retry]
+    K --> B
+    J -->|No| L[Propagate failure]
+```
+
+### Database ER diagram
+
+```mermaid
+erDiagram
+    IMPORT_JOBS ||--o{ CUSTOMERS : contains
+    IMPORT_JOBS ||--o{ IMPORT_ERRORS : records
+    IMPORT_JOBS {
+      uuid id PK
+      varchar storage_key UK
+      varchar file_name
+      bigint file_size
+      enum status
+      int total_rows
+      int processed_rows
+      int success_rows
+      int error_rows
+      int duplicate_rows
+    }
+    CUSTOMERS {
+      bigint id PK
+      uuid import_job_id FK
+      int source_row_number
+      varchar customer_id UK
+      varchar national_id UK
+      varchar first_name
+      varchar last_name
+      varchar email
+      varchar phone
+      date birth_date
+      timestamptz created_date
+    }
+    IMPORT_ERRORS {
+      bigint id PK
+      uuid import_job_id FK
+      int row_number
+      enum error_type
+      text error_reason
+      jsonb raw_data
+      timestamptz created_at
+    }
+```
+
+### Reporting and progress
+
+```mermaid
+flowchart TD
+    DB[(PostgreSQL)] --> J[import_jobs counters]
+    DB --> E[import_errors]
+    J --> Stats[COUNT / SUM / FILTER / COALESCE]
+    J --> Detail[Progress and summary]
+    E --> List[Filtered pagination]
+    E --> Export[Keyset batches / CSV escaping]
+    Export --> Stream[Readable / HTTP stream]
+    Stats --> UI[Dashboard / RTK Query]
+    Detail --> UI
+    List --> UI
+    Stream --> Download[CSV attachment]
+```
+
+### HTTP error handling
+
+```mermaid
+flowchart TD
+    Req[HTTP request] --> Helmet[Helmet / request context / CORS]
+    Helmet --> Guard[Throttler guard]
+    Guard --> Controller[Controller / validation / service]
+    Controller -->|success| Resp[HTTP response]
+    Guard -->|limit exceeded| Filter[Global exception filter]
+    Controller -->|exception| Filter
+    Filter --> Check{Headers sent?}
+    Check -->|Yes| Terminate[Terminate response stream]
+    Check -->|No| Safe[Sanitized error / request ID]
+    Safe --> Resp
+    Resp --> Logs[Structured HTTP log]
+```
+
+### Docker startup and deployment
+
+```mermaid
+flowchart TD
+    Compose[Docker Compose release] --> PG[PostgreSQL healthy]
+    Compose --> Redis[Redis healthy]
+    PG --> Mig[Backend - TypeORM migration]
+    Redis --> Mig
+    Mig --> API[NestJS / worker / readiness]
+    API --> NG[Nginx / React]
+    Browser[Host browser :8080] --> NG
+    NG -->|internal :3000| API
+    PG --- PV[(postgres_data)]
+    Redis --- RV[(redis_data)]
+    API --- UV[(uploads_data)]
+```
+
+Diagrams are logical views of the current implementation. ER lists selected columns; composite uniqueness is `(import_job_id, source_row_number)` for customers and `(import_job_id, row_number)` for errors. Migrations and entities remain authoritative. A dispatcher does not automatically re-enqueue an unknown processing job after Redis data loss.

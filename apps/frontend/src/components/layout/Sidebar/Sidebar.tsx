@@ -1,5 +1,6 @@
 import {
   Activity,
+  BookOpen,
   Database,
   History,
   LayoutDashboard,
@@ -35,6 +36,12 @@ const navigationItems = [
     path: "/system-health",
     label: "Sistem Durumu",
     icon: Activity,
+    end: true,
+  },
+  {
+    path: "/documentation",
+    label: "Dokümantasyon",
+    icon: BookOpen,
     end: true,
   },
 ];

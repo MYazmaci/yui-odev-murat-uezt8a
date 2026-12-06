@@ -22,10 +22,16 @@ async function bootstrap() {
     infer: true,
   });
 
-  const environment = configService.getOrThrow('NODE_ENV', { infer: true });
+  const environment = configService.getOrThrow('NODE_ENV', {
+    infer: true,
+  });
 
-  // API dokümantasyonunu production dışında yayınlar.
-  if (environment !== 'production') {
+  const swaggerEnabled = configService.getOrThrow('SWAGGER_ENABLED', {
+    infer: true,
+  });
+
+  // Swagger geliştirme ortamında veya açıkça izin verildiğinde yayınlanır.
+  if (environment !== 'production' || swaggerEnabled === 'true') {
     configureSwagger(app);
   }
 

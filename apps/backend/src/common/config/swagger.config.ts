@@ -2,6 +2,8 @@ import type { INestApplication } from '@nestjs/common';
 
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
+import { translateOpenApiToTurkish } from './swagger-tr.translation';
+
 /** OpenAPI dokümantasyonunu oluşturur ve yayınlar. */
 export function configureSwagger(app: INestApplication): void {
   const config = new DocumentBuilder()
@@ -19,22 +21,29 @@ export function configureSwagger(app: INestApplication): void {
     .addTag('Reports', 'Import summaries and error reports')
     .build();
 
-  const document = SwaggerModule.createDocument(app, config);
+  const document = SwaggerModule.createDocument(app, config, { autoTagControllers: false });
 
-  SwaggerModule.setup('docs', app, document, {
-    customSiteTitle: 'YUI DataFlow API Documentation',
+  const turkishDocument = translateOpenApiToTurkish(document);
 
-    jsonDocumentUrl: 'docs/openapi.json',
-
-    yamlDocumentUrl: 'docs/openapi.yaml',
-
-    swaggerOptions: {
-      displayRequestDuration: true,
-      docExpansion: 'list',
-      filter: true,
-      tryItOutEnabled: false,
-      persistAuthorization: false,
-      validatorUrl: null,
-    },
-  });
+  // Daha özel yolları genel /docs yolundan önce kaydeder.
+  for (const [path, spec, title] of [
+    ['docs/tr', turkishDocument, 'YUI DataFlow API Dokümantasyonu'],
+    ['docs/en', document, 'YUI DataFlow API Documentation'],
+    ['docs', document, 'YUI DataFlow API Documentation'],
+  ] as const) {
+    SwaggerModule.setup(path, app, spec, {
+      customSiteTitle: title,
+      jsonDocumentUrl: `${path}/openapi.json`,
+      yamlDocumentUrl: `${path}/openapi.yaml`,
+      swaggerOptions: {
+        displayRequestDuration: true,
+        docExpansion: 'list',
+        filter: true,
+        tryItOutEnabled: false,
+        supportedSubmitMethods: [],
+        persistAuthorization: false,
+        validatorUrl: null,
+      },
+    });
+  }
 }

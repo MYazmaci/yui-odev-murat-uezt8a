@@ -1,5 +1,7 @@
 # YUI DataFlow — Performance Benchmark
 
+[English](PERFORMANCE.md) | [Türkçe](PERFORMANCE.tr.md)
+
 **Benchmark date:** 2026-12-05  
 **Ticket:** YUI-014 — High-Volume Performance Benchmark  
 **Result:** PASS for all three workloads

@@ -1,5 +1,7 @@
 # YUI DataFlow
 
+[English](README.md) | [Türkçe](README.tr.md)
+
 **High-volume customer CSV import and processing system**
 
 YUI DataFlow is a full-stack technical assessment implementation that accepts customer CSV files, processes records asynchronously, validates and normalizes customer data, detects duplicate identifiers, and provides progress tracking and error reports through a REST API and a Turkish-language React dashboard.
@@ -49,10 +51,13 @@ This builds both application images, starts PostgreSQL and Redis, applies TypeOR
 | Backend liveness | http://localhost:8080/api/health |
 | Infrastructure readiness | http://localhost:8080/api/health/ready |
 | Import statistics | http://localhost:8080/api/imports/statistics |
+| Documentation & diagrams | http://localhost:8080/documentation |
+| Swagger — English | http://localhost:8080/api/docs/en/ |
+| Swagger — Turkish | http://localhost:8080/api/docs/tr/ |
 
 Only Nginx is published to the host, bound to `127.0.0.1:8080`. The backend, PostgreSQL and Redis communicate over the Compose network; their service ports are not published by the release file. Nginx serves the React build, supports client-side routing, and removes the `/api/` prefix when forwarding requests to NestJS. Upload request buffering and response buffering are disabled on the API proxy. The proxy allows a 520 MiB request body to accommodate the application's 512 MiB CSV limit plus multipart overhead.
 
-The backend runs as the non-root `node` user (UID 1000) with `NODE_ENV=production` and `no-new-privileges`. Swagger is disabled in this mode; the checked-in [OpenAPI document](docs/openapi.json) remains available for review. The Nginx image uses its standard runtime configuration.
+The backend runs as the non-root `node` user (UID 1000) with `NODE_ENV=production` and `no-new-privileges`. Swagger is disabled by default in production bootstrap, but the local release Compose file explicitly enables it by default. Set `YUI_RELEASE_SWAGGER_ENABLED=false` before recreating the backend to disable it. The checked-in [OpenAPI document](docs/openapi.json) is the v1.0.0 snapshot; the running application exposes the current contracts in both languages. The Nginx image uses its standard runtime configuration.
 
 The Compose file includes a local-only database password default for demonstration. To override it on a new release database, set `YUI_RELEASE_DB_PASSWORD` in the shell or local `.env` before startup. Do not commit real secrets. Changing the variable alone does not rotate credentials in an already initialized PostgreSQL volume.
 
@@ -123,6 +128,8 @@ The initially observed image sizes were 551 MB for the backend and 101 MB for th
 - OpenAPI documentation and automated backend, frontend, database and runtime tests.
 
 ## Architecture
+
+See the expanded [system flowcharts](docs/ARCHITECTURE.md) and [database model](docs/DATABASE.md).
 
 ```mermaid
 flowchart TD
@@ -236,7 +243,9 @@ npm run dev:frontend
 | REST API | http://localhost:3000 |
 | Liveness | http://localhost:3000/health |
 | Readiness | http://localhost:3000/health/ready |
-| Swagger UI (non-production) | http://localhost:3000/docs |
+| Swagger UI (development) | http://localhost:3000/docs/ |
+| Swagger English | http://localhost:3000/docs/en/ |
+| Swagger Turkish | http://localhost:3000/docs/tr/ |
 | OpenAPI JSON | http://localhost:3000/docs/openapi.json |
 | OpenAPI YAML | http://localhost:3000/docs/openapi.yaml |
 
@@ -358,6 +367,8 @@ docker compose -f docker-compose.runtime-test.yml stop
 
 Do not run the isolated runtime test stack and the benchmark stack on the same ports simultaneously. The runtime credentials above are dedicated local test values. Frontend upload component tests mock the mutation; they do not replace real browser upload tests. OpenAPI checks verify selected contract properties rather than full specification conformance.
 
+YUI-018 verification on December 6, 2026: 91 backend unit checks passed after environment configuration changes, 54 frontend checks passed after the documentation module was added, and both application images built successfully with four healthy services. The three new Swagger E2E checks require separate execution; these results are not a fresh full-release regression.
+
 ## Performance
 
 The streaming pipeline was benchmarked on a MacBook Air M1 with 8 GB RAM, Node.js 24 and Docker-hosted PostgreSQL 16 / Redis 7. All three synthetic, distinct datasets completed with zero validation errors or duplicate records.
@@ -374,7 +385,7 @@ These are single-run measurements on the documented host, not production SLAs or
 
 ## Security and limitations
 
-Implemented measures include Helmet, restricted development CORS, request identifiers, application-local rate limiting, upload validation, parameterized SQL, database constraints, centralized sanitized errors and CSV formula-injection mitigation. Swagger is disabled by default when `NODE_ENV=production`. The release binds the frontend to loopback, uses a non-root backend and keeps database, queue and API service ports internal to the Compose network.
+Implemented measures include Helmet, restricted development CORS, request identifiers, application-local rate limiting, upload validation, parameterized SQL, database constraints, centralized sanitized errors and CSV formula-injection mitigation. Swagger is disabled by default when `NODE_ENV=production` unless `SWAGGER_ENABLED=true`; the loopback-only release opts in. Documentation is read-only in the UI, not an authorization boundary. The release binds the frontend to loopback, uses a non-root backend and keeps database, queue and API service ports internal to the Compose network.
 
 On December 5, 2026, removing the unused `@nestjs/mau` development dependency and its deployment script reduced the full npm audit findings from 25 (3 low, 20 moderate, 2 high) to 20 (1 low, 19 moderate, 0 high). The production dependency audit (`npm audit --omit=dev`) reported zero known vulnerabilities both before and after the change. Remaining findings involve `glob` and `minimatch` in development tooling dependency chains. Forced breaking upgrades were not applied; compatible updates remain follow-up work. This audit snapshot is not a guarantee of security.
 
@@ -411,7 +422,10 @@ docs/
   DATABASE.md              Data model and transactional integrity
   API.md                   Endpoint contracts and usage examples
   SECURITY.md              Security controls and known limitations
-  openapi.json             Generated API contract snapshot
+  *.tr.md                  Turkish versions of the technical guides
+  openapi.json             v1.0.0 API contract snapshot
+README.tr.md               Turkish project and setup guide
+PERFORMANCE.tr.md          Turkish benchmark guide
 PERFORMANCE.md             Benchmark methodology and measured results
 docker-compose.yml         Local PostgreSQL and Redis infrastructure
 docker-compose.release.yml Full-stack local assessment release
