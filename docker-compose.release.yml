@@ -35,7 +35,7 @@ services:
       retries: 10
 
   backend:
-    image: yui-dataflow-backend:1.0.0
+    image: yui-dataflow-backend:1.0.2
 
     build:
       context: .
@@ -86,7 +86,7 @@ services:
       start_period: 30s
 
   frontend:
-    image: yui-dataflow-frontend:1.0.0
+    image: yui-dataflow-frontend:1.0.2
 
     build:
       context: .

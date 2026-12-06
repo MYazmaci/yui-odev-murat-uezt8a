@@ -12,6 +12,10 @@ Asenkron müşteri CSV işleme: en fazla 1.000.000 veri kaydı, 512 MiB dosya. H
 - **Sunum:** React/TypeScript, Redux Toolkit, RTK Query, React Router, Vite, Lucide React, Sass/SCSS Modules; açık/koyu tema, tekrar kullanılabilir component, upload, geçmiş, detay, rapor, sağlık ve dokümantasyon.
 - **Araçlar:** npm workspaces, Compose, Jest, Supertest, Vitest, React Testing Library.
 
+## Yerel release başlatıcısı (v1.0.2)
+
+Docker çalışırken depo kökünde `npm install` ve `npm start` çalıştırın. `scripts/start.mjs` başlatma ve migration işlemlerini release Compose ile yönetir, sağlık ve HTTP kontrollerini yapar, ardından Chrome veya varsayılan tarayıcıyı açmayı dener. `npm stop` volume silmez; `npm run logs` logları takip eder. Smoke kontrolleri tam entegrasyon veya tarayıcı render testi değildir.
+
 ## Aktarım yaşam döngüsü
 
 1. Multipart interceptor dosya uzantısı/boyutu kontrolü ile UUID tabanlı dosyayı diske kaydeder.

@@ -63,7 +63,7 @@ describe('Swagger API Documentation (e2e)', () => {
 
     expect(document.info).toMatchObject({
       title: 'YUI DataFlow API',
-      version: '1.0.0',
+      version: '1.0.2',
     });
 
     expect(document.openapi).toMatch(/^3\./);

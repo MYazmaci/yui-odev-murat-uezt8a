@@ -14,7 +14,7 @@ export function configureSwagger(app: INestApplication): void {
         'duplicate detection, progress tracking, ' +
         'statistics and streaming error reports.',
     )
-    .setVersion('1.0.0')
+    .setVersion('1.0.2')
     .addTag('Application', 'Application information')
     .addTag('Health', 'Application and infrastructure health')
     .addTag('Imports', 'CSV upload and import management')

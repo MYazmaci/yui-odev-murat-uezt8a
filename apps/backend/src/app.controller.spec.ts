@@ -26,7 +26,7 @@ describe('AppController', () => {
 
       expect(result.status).toBe('ok');
       expect(result.application).toBe('YUI DataFlow');
-      expect(result.version).toBe('1.0.0');
+      expect(result.version).toBe('1.0.2');
     });
 
     it('should return a valid ISO timestamp', () => {

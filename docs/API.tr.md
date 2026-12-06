@@ -2,7 +2,7 @@
 
 [English](API.md) | [Türkçe](API.tr.md)
 
-Geliştirme backend'i `http://localhost:3000`, Docker release API tabanı `http://localhost:8080/api` adresidir. Vite ve Nginx `/api` ön ekini NestJS'e iletmeden kaldırır. Swagger `/docs/`, `/docs/en/`, `/docs/tr/` yollarındadır; Docker'da `/api` önekiyle açılır. Her dilin `openapi.json` ve `openapi.yaml` çıktısı vardır. [OpenAPI snapshot](openapi.json) 5 Aralık 2026 v1.0.0 belgesidir. Yeni dil açıklamalarını çalışan belgeden inceleyin. `SWAGGER_ENABLED=true` production bootstrap'ta Swagger'ı açabilir; yerel release varsayılan açık, `YUI_RELEASE_SWAGGER_ENABLED=false` ile kapatılabilir. UI istek gönderme metotları kapalıdır; API sözleşmesi ve cevap değerleri çevrilmez.
+Geliştirme backend'i `http://localhost:3000`, Docker release API tabanı `http://localhost:8080/api` adresidir. Vite ve Nginx `/api` ön ekini NestJS'e iletmeden kaldırır. Swagger `/docs/`, `/docs/en/`, `/docs/tr/` yollarındadır; Docker'da `/api` önekiyle açılır. Her dilin `openapi.json` ve `openapi.yaml` çıktısı vardır. [İngilizce](openapi.json) ve [Türkçe](openapi.tr.json) v1.0.2 OpenAPI snapshot belgeleri çalışan uygulamadan üretilmiştir. `SWAGGER_ENABLED=true` production bootstrap'ta Swagger'ı açabilir; yerel release varsayılan açık, `YUI_RELEASE_SWAGGER_ENABLED=false` ile kapatılabilir. UI istek gönderme metotları kapalıdır; API sözleşmesi ve cevap değerleri çevrilmez.
 
 ## Uç noktalar
 
@@ -62,4 +62,4 @@ Genel hata gövdesi `statusCode`, `error`, `message`, `requestId`, `timestamp`; 
 
 ## Sözleşme testleri
 
-v1.0.0 altı Swagger E2E testi UI, metadata, 10 operasyon, şemalar, multipart ve CSV kontratını kapsar. YUI-018 üç ek test İngilizce alias, Türkçe sözleşme eşitliği ve iki UI rotasını denetler; çalışma sonucu ayrıca doğrulanmalıdır. Bunlar tam OpenAPI uygunluk veya runtime testi yerine geçmez.
+v1.0.0 altı Swagger E2E testi UI, metadata, 10 operasyon, şemalar, multipart ve CSV kontratını kapsar. YUI-018 üç ek test İngilizce alias, Türkçe sözleşme eşitliği ve iki UI rotasını denetler; bu üç test 6 Aralık 2026 regresyonunda başarılı olmuştur. Bunlar tam OpenAPI uygunluk veya runtime testi yerine geçmez.
