@@ -1,0 +1,1205 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/": {
+      "get": {
+        "operationId": "AppController_getHello",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Uygulama karşılama mesajı",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Uygulama karşılama mesajını getir",
+        "tags": [
+          "Uygulama"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "description": "Dış altyapı bağımlılıklarını denetlemeden uygulama durumunu döndürür.",
+        "operationId": "AppController_getHealth",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Uygulama çalışıyor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Uygulamanın çalıştığını kontrol et",
+        "tags": [
+          "Sistem Sağlığı"
+        ]
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "description": "PostgreSQL ve Redis bağlantılarını denetler. Gerekli bir servis erişilemezse HTTP 503 döndürür.",
+        "operationId": "HealthController_checkReadiness",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Tüm altyapı servisleri erişilebilir",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Bir veya daha fazla altyapı servisine erişilemiyor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Altyapının hazır olduğunu kontrol et",
+        "tags": [
+          "Sistem Sağlığı"
+        ]
+      }
+    },
+    "/imports/upload": {
+      "post": {
+        "description": "CSV başlıklarını doğrular ve bekleyen bir aktarım işi oluşturur. Müşteri kayıtları asenkron işlenir. Başarılı yükleme, işlemenin tamamlandığı anlamına gelmez.",
+        "operationId": "ImportsController_upload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadCsvDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Aktarım işi başarıyla oluşturuldu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Eksik dosya, geçersiz uzantı veya CSV başlıkları",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Dosya boyutu sınırı aşıldı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Çok fazla istek",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Sunucu iç hatası",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Müşteri CSV dosyası yükle",
+        "tags": [
+          "Aktarımlar"
+        ]
+      }
+    },
+    "/imports": {
+      "get": {
+        "description": "Aktarım işlerini yükleme tarihine göre azalan sırada ve sayfalanmış olarak döndürür.",
+        "operationId": "ImportsController_findAll",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sayfalanmış aktarım işleri",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedImportsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Geçersiz sayfalama parametreleri",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Çok fazla istek",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Sunucu iç hatası",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Aktarım işlerini listele",
+        "tags": [
+          "Aktarımlar"
+        ]
+      }
+    },
+    "/imports/statistics": {
+      "get": {
+        "description": "Müşteri kayıtlarını taramadan aktarım işi sayaçlarını toplar.",
+        "operationId": "ImportsController_getStatistics",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Genel aktarım istatistikleri",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportStatisticsResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Çok fazla istek",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Sunucu iç hatası",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Genel aktarım istatistiklerini getir",
+        "tags": [
+          "Aktarımlar"
+        ]
+      }
+    },
+    "/imports/{id}": {
+      "get": {
+        "description": "Aktarım üst verilerini, işleme durumunu, sayaçları ve ilerlemeyi döndürür.",
+        "operationId": "ImportsController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "723b089e-b0e8-4b9b-b166-90b576b63f71"
+            },
+            "description": "Aktarım işinin UUID v4 kimliği"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Aktarım işi ayrıntıları",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Geçersiz aktarım UUID kimliği",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Aktarım işi bulunamadı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Çok fazla istek",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Sunucu iç hatası",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Aktarım işi ayrıntılarını getir",
+        "tags": [
+          "Aktarımlar"
+        ]
+      }
+    },
+    "/imports/{id}/errors": {
+      "get": {
+        "description": "Doğrulama ve mükerrer kayıt hatalarını sunucu tarafında sayfalama ve isteğe bağlı filtreleme ile döndürür.",
+        "operationId": "ImportReportController_findErrors",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Aktarım işinin UUID v4 kimliği"
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "errorType",
+            "required": false,
+            "in": "query",
+            "description": "Kayıtları hata kategorisine göre filtreler",
+            "schema": {
+              "enum": [
+                "validation",
+                "duplicate"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sayfalanmış aktarım hata kayıtları",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedImportErrorsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Geçersiz UUID, sayfalama veya hata türü",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Aktarım işi bulunamadı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Çok fazla istek",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Sunucu iç hatası",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Aktarım hata kayıtlarını listele",
+        "tags": [
+          "Raporlar"
+        ]
+      }
+    },
+    "/imports/{id}/summary": {
+      "get": {
+        "description": "İşleme sayaçlarını, reddedilen satır sayısını, başarı ve hata oranlarını, performans metriklerini döndürür.",
+        "operationId": "ImportReportController_getSummary",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Aktarım işinin UUID v4 kimliği"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Aktarım özet raporu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportSummaryResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Geçersiz aktarım UUID kimliği",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Aktarım işi bulunamadı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Çok fazla istek",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Sunucu iç hatası",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Aktarım özet raporunu getir",
+        "tags": [
+          "Raporlar"
+        ]
+      }
+    },
+    "/imports/{id}/errors/export": {
+      "get": {
+        "description": "Hata kayıtlarını sınırlı boyutlu gruplarla akış halinde gönderir ve isteğe bağlı hata kategorisi filtresini destekler. CSV dosyasının tamamı uygulama belleğine alınmaz.",
+        "operationId": "ImportReportController_exportErrors",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Aktarım işinin UUID v4 kimliği"
+          },
+          {
+            "name": "errorType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "validation",
+                "duplicate"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "İndirilebilir CSV hata raporu",
+            "headers": {
+              "Content-Disposition": {
+                "description": "CSV ek dosyasının adı",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Geçersiz UUID veya hata türü",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Aktarım işi bulunamadı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Çok fazla istek",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Sunucu iç hatası",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Aktarım hata raporunu CSV olarak indir",
+        "tags": [
+          "Raporlar"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "YUI DataFlow API Dokümantasyonu",
+    "description": "Yüksek hacimli müşteri verisi aktarım ve işleme API’si. Asenkron CSV işleme, doğrulama, mükerrer kayıt tespiti, ilerleme takibi, istatistikler ve akış tabanlı hata raporlarını destekler.",
+    "version": "1.0.2",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "Uygulama",
+      "description": "Uygulama bilgileri"
+    },
+    {
+      "name": "Sistem Sağlığı",
+      "description": "Uygulama ve altyapı sağlık kontrolleri"
+    },
+    {
+      "name": "Aktarımlar",
+      "description": "CSV yükleme ve aktarım yönetimi"
+    },
+    {
+      "name": "Raporlar",
+      "description": "Aktarım özetleri ve hata raporları"
+    }
+  ],
+  "servers": [],
+  "components": {
+    "schemas": {
+      "HealthResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ],
+            "example": "ok"
+          },
+          "application": {
+            "type": "string",
+            "example": "YUI DataFlow"
+          },
+          "version": {
+            "type": "string",
+            "example": "1.0.2"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-05T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "status",
+          "application",
+          "version",
+          "timestamp"
+        ]
+      },
+      "InfrastructureStatusDto": {
+        "type": "object",
+        "properties": {
+          "postgres": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "example": "up"
+          },
+          "redis": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "example": "up"
+          }
+        },
+        "required": [
+          "postgres",
+          "redis"
+        ]
+      },
+      "ReadinessResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
+            "example": "ok"
+          },
+          "services": {
+            "$ref": "#/components/schemas/InfrastructureStatusDto"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-05T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "status",
+          "services",
+          "timestamp"
+        ]
+      },
+      "ApiErrorResponseDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 400
+          },
+          "error": {
+            "type": "string",
+            "example": "Bad Request"
+          },
+          "message": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "example": "CSV file is required"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "723b089e-b0e8-4b9b-b166-90b576b63f71"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-05T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message",
+          "requestId",
+          "timestamp"
+        ]
+      },
+      "UploadCsvDto": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "description": "Müşteri kayıtlarını içeren CSV dosyası. En büyük dosya boyutu: 512 MiB. Desteklenen en fazla veri satırı: 1.000.000."
+          }
+        },
+        "required": [
+          "file"
+        ]
+      },
+      "ImportJobStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "processing",
+          "completed",
+          "failed",
+          "partially_completed"
+        ]
+      },
+      "ImportProgressDto": {
+        "type": "object",
+        "properties": {
+          "percentage": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 100,
+            "example": 100,
+            "description": "Toplam satır sayısı bilindiğinde ilerleme yüzdesi."
+          },
+          "elapsedMs": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "example": 110090
+          },
+          "queueWaitMs": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "example": 1214
+          },
+          "rowsPerSecond": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "example": 9083.48
+          }
+        },
+        "required": [
+          "percentage",
+          "elapsedMs",
+          "queueWaitMs",
+          "rowsPerSecond"
+        ]
+      },
+      "ImportResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "723b089e-b0e8-4b9b-b166-90b576b63f71"
+          },
+          "fileName": {
+            "type": "string",
+            "example": "customers-1000000.csv",
+            "maxLength": 255
+          },
+          "fileSize": {
+            "type": "string",
+            "example": "124000081",
+            "description": "Metin biçiminde gösterilen bayt cinsinden dosya boyutu."
+          },
+          "status": {
+            "example": "completed",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ImportJobStatus"
+              }
+            ]
+          },
+          "totalRows": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 0,
+            "example": 1000000
+          },
+          "processedRows": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1000000
+          },
+          "successRows": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1000000
+          },
+          "errorRows": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 0
+          },
+          "duplicateRows": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 0
+          },
+          "uploadedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "failureReason": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "progress": {
+            "$ref": "#/components/schemas/ImportProgressDto"
+          }
+        },
+        "required": [
+          "id",
+          "fileName",
+          "fileSize",
+          "status",
+          "totalRows",
+          "processedRows",
+          "successRows",
+          "errorRows",
+          "duplicateRows",
+          "uploadedAt",
+          "startedAt",
+          "completedAt",
+          "updatedAt",
+          "failureReason",
+          "progress"
+        ]
+      },
+      "PaginationResponseDto": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000,
+            "example": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "example": 20
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 150
+          },
+          "totalPages": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 8
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "totalPages"
+        ]
+      },
+      "PaginatedImportsResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportResponseDto"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationResponseDto"
+          }
+        },
+        "required": [
+          "items",
+          "pagination"
+        ]
+      },
+      "ImportStatisticsResponseDto": {
+        "type": "object",
+        "properties": {
+          "totalImports": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 3
+          },
+          "activeImports": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 0
+          },
+          "processedRows": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 6
+          },
+          "successRows": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 2
+          },
+          "errorRows": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 0
+          },
+          "duplicateRows": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 4
+          }
+        },
+        "required": [
+          "totalImports",
+          "activeImports",
+          "processedRows",
+          "successRows",
+          "errorRows",
+          "duplicateRows"
+        ]
+      },
+      "ImportErrorResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "39",
+            "description": "Metin biçiminde gösterilen veritabanı kimliği."
+          },
+          "rowNumber": {
+            "type": "integer",
+            "minimum": 2,
+            "example": 2,
+            "description": "Başlık satırı dahil CSV kayıt numarası."
+          },
+          "errorType": {
+            "type": "string",
+            "enum": [
+              "validation",
+              "duplicate"
+            ],
+            "example": "duplicate"
+          },
+          "errorReason": {
+            "type": "string",
+            "example": "Customer ID or National ID already exists"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-05T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "rowNumber",
+          "errorType",
+          "errorReason",
+          "createdAt"
+        ]
+      },
+      "PaginatedImportErrorsResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportErrorResponseDto"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationResponseDto"
+          }
+        },
+        "required": [
+          "items",
+          "pagination"
+        ]
+      },
+      "ImportSummaryResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "723b089e-b0e8-4b9b-b166-90b576b63f71"
+          },
+          "fileName": {
+            "type": "string",
+            "example": "customers-1000000.csv",
+            "maxLength": 255
+          },
+          "status": {
+            "example": "completed",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ImportJobStatus"
+              }
+            ]
+          },
+          "totalRows": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 0,
+            "example": 1000000
+          },
+          "processedRows": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1000000
+          },
+          "successRows": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1000000
+          },
+          "errorRows": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 0
+          },
+          "duplicateRows": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 0
+          },
+          "uploadedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "failureReason": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "progress": {
+            "$ref": "#/components/schemas/ImportProgressDto"
+          },
+          "rejectedRows": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 200
+          },
+          "successRate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "example": 98
+          },
+          "errorRate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "example": 1.5
+          },
+          "duplicateRate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "example": 0.5
+          }
+        },
+        "required": [
+          "id",
+          "fileName",
+          "status",
+          "totalRows",
+          "processedRows",
+          "successRows",
+          "errorRows",
+          "duplicateRows",
+          "uploadedAt",
+          "startedAt",
+          "completedAt",
+          "failureReason",
+          "progress",
+          "rejectedRows",
+          "successRate",
+          "errorRate",
+          "duplicateRate"
+        ]
+      }
+    }
+  }
+}

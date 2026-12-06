@@ -29,6 +29,10 @@ flowchart TD
 - **Presentation:** React, TypeScript, Redux Toolkit, RTK Query, React Router, Vite, Lucide React and custom Sass/SCSS Modules. The UI has reusable components, light/dark themes, import history, upload, detail, reports, infrastructure health and a bilingual documentation view with diagrams.
 - **Tooling:** npm workspaces, Docker Compose, Jest, Supertest, Vitest and React Testing Library.
 
+## Local release launcher (v1.0.2)
+
+Run `npm install` and `npm start` from the root with Docker running. `scripts/start.mjs` delegates startup and migrations to release Compose, waits for health, verifies HTTP and application assets, then attempts to open Chrome or the default browser. `npm stop` preserves volumes; `npm run logs` follows logs. Smoke checks are not full integration or browser rendering tests.
+
 ## Import lifecycle
 
 1. The upload interceptor stores the multipart CSV on disk with an internal UUID-based filename. File extension and size are checked.

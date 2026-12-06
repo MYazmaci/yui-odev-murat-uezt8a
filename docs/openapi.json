@@ -1,1207 +1,1205 @@
 {
-    "openapi": "3.0.0",
-    "paths": {
-        "/": {
-            "get": {
-                "operationId": "AppController_getHello",
-                "parameters": [],
-                "responses": {
-                    "200": {
-                        "description": "Application welcome message",
-                        "content": {
-                            "text/plain": {
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    }
-                },
-                "summary": "Get application welcome message",
-                "tags": [
-                    "App",
-                    "Application"
-                ]
+  "openapi": "3.0.0",
+  "paths": {
+    "/": {
+      "get": {
+        "operationId": "AppController_getHello",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Application welcome message",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
+          }
         },
-        "/health": {
-            "get": {
-                "description": "Returns application status without checking external infrastructure dependencies.",
-                "operationId": "AppController_getHealth",
-                "parameters": [],
-                "responses": {
-                    "200": {
-                        "description": "Application is running",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/HealthResponseDto"
-                                }
-                            }
-                        }
-                    }
-                },
-                "summary": "Check application liveness",
-                "tags": [
-                    "App",
-                    "Health"
-                ]
-            }
-        },
-        "/health/ready": {
-            "get": {
-                "description": "Checks PostgreSQL and Redis connectivity. Returns HTTP 503 if a required service is unavailable.",
-                "operationId": "HealthController_checkReadiness",
-                "parameters": [],
-                "responses": {
-                    "200": {
-                        "description": "All infrastructure services are available",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ReadinessResponseDto"
-                                }
-                            }
-                        }
-                    },
-                    "503": {
-                        "description": "One or more infrastructure services are unavailable",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ReadinessResponseDto"
-                                }
-                            }
-                        }
-                    }
-                },
-                "summary": "Check infrastructure readiness",
-                "tags": [
-                    "Health"
-                ]
-            }
-        },
-        "/imports/upload": {
-            "post": {
-                "description": "Validates CSV headers and creates a pending import job. Customer records are processed asynchronously. Successful upload does not indicate completed processing.",
-                "operationId": "ImportsController_upload",
-                "parameters": [],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "multipart/form-data": {
-                            "schema": {
-                                "$ref": "#/components/schemas/UploadCsvDto"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "201": {
-                        "description": "Import job created successfully",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ImportResponseDto"
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "Missing file, invalid extension or CSV headers",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiErrorResponseDto"
-                                }
-                            }
-                        }
-                    },
-                    "413": {
-                        "description": "File size limit exceeded",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiErrorResponseDto"
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiErrorResponseDto"
-                                }
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal server error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiErrorResponseDto"
-                                }
-                            }
-                        }
-                    }
-                },
-                "summary": "Upload a customer CSV file",
-                "tags": [
-                    "Imports"
-                ]
-            }
-        },
-        "/imports": {
-            "get": {
-                "description": "Returns paginated import jobs ordered by upload date descending.",
-                "operationId": "ImportsController_findAll",
-                "parameters": [
-                    {
-                        "name": "page",
-                        "required": false,
-                        "in": "query",
-                        "schema": {
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": 100000,
-                            "default": 1
-                        }
-                    },
-                    {
-                        "name": "limit",
-                        "required": false,
-                        "in": "query",
-                        "schema": {
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": 100,
-                            "default": 20
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Paginated import jobs",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/PaginatedImportsResponseDto"
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "Invalid pagination parameters",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiErrorResponseDto"
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiErrorResponseDto"
-                                }
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal server error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiErrorResponseDto"
-                                }
-                            }
-                        }
-                    }
-                },
-                "summary": "List import jobs",
-                "tags": [
-                    "Imports"
-                ]
-            }
-        },
-        "/imports/statistics": {
-            "get": {
-                "description": "Aggregates import job counters without scanning customer records.",
-                "operationId": "ImportsController_getStatistics",
-                "parameters": [],
-                "responses": {
-                    "200": {
-                        "description": "Global import statistics",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ImportStatisticsResponseDto"
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiErrorResponseDto"
-                                }
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal server error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiErrorResponseDto"
-                                }
-                            }
-                        }
-                    }
-                },
-                "summary": "Get global import statistics",
-                "tags": [
-                    "Imports"
-                ]
-            }
-        },
-        "/imports/{id}": {
-            "get": {
-                "description": "Returns import metadata, processing status, counters and progress.",
-                "operationId": "ImportsController_findOne",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "required": true,
-                        "in": "path",
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid",
-                            "example": "723b089e-b0e8-4b9b-b166-90b576b63f71"
-                        },
-                        "description": "Import job UUID v4"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Import job details",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ImportResponseDto"
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "Invalid import UUID",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiErrorResponseDto"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Import job not found",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiErrorResponseDto"
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiErrorResponseDto"
-                                }
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal server error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiErrorResponseDto"
-                                }
-                            }
-                        }
-                    }
-                },
-                "summary": "Get import job details",
-                "tags": [
-                    "Imports"
-                ]
-            }
-        },
-        "/imports/{id}/errors": {
-            "get": {
-                "description": "Returns validation and duplicate errors with server-side pagination and optional filtering.",
-                "operationId": "ImportReportController_findErrors",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "required": true,
-                        "in": "path",
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        },
-                        "description": "Import job UUID v4"
-                    },
-                    {
-                        "name": "page",
-                        "required": false,
-                        "in": "query",
-                        "schema": {
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": 100000,
-                            "default": 1
-                        }
-                    },
-                    {
-                        "name": "limit",
-                        "required": false,
-                        "in": "query",
-                        "schema": {
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": 100,
-                            "default": 20
-                        }
-                    },
-                    {
-                        "name": "errorType",
-                        "required": false,
-                        "in": "query",
-                        "description": "Filter records by error category",
-                        "schema": {
-                            "enum": [
-                                "validation",
-                                "duplicate"
-                            ],
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Paginated import error records",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/PaginatedImportErrorsResponseDto"
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "Invalid UUID, pagination or error type",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiErrorResponseDto"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Import job not found",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiErrorResponseDto"
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiErrorResponseDto"
-                                }
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal server error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiErrorResponseDto"
-                                }
-                            }
-                        }
-                    }
-                },
-                "summary": "List import error records",
-                "tags": [
-                    "Reports"
-                ]
-            }
-        },
-        "/imports/{id}/summary": {
-            "get": {
-                "description": "Returns processing counters, rejected row count, success rates, error rates and performance metrics.",
-                "operationId": "ImportReportController_getSummary",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "required": true,
-                        "in": "path",
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        },
-                        "description": "Import job UUID v4"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Import summary report",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ImportSummaryResponseDto"
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "Invalid import UUID",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiErrorResponseDto"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Import job not found",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiErrorResponseDto"
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiErrorResponseDto"
-                                }
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal server error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiErrorResponseDto"
-                                }
-                            }
-                        }
-                    }
-                },
-                "summary": "Get import summary report",
-                "tags": [
-                    "Reports"
-                ]
-            }
-        },
-        "/imports/{id}/errors/export": {
-            "get": {
-                "description": "Streams error records using bounded batches and supports optional error category filtering. The CSV file is not buffered entirely in application memory.",
-                "operationId": "ImportReportController_exportErrors",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "required": true,
-                        "in": "path",
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        },
-                        "description": "Import job UUID v4"
-                    },
-                    {
-                        "name": "errorType",
-                        "required": false,
-                        "in": "query",
-                        "schema": {
-                            "enum": [
-                                "validation",
-                                "duplicate"
-                            ],
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Downloadable CSV error report",
-                        "headers": {
-                            "Content-Disposition": {
-                                "description": "CSV attachment filename",
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        },
-                        "content": {
-                            "text/csv": {
-                                "schema": {
-                                    "type": "string",
-                                    "format": "binary"
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "Invalid UUID or error type",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiErrorResponseDto"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Import job not found",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiErrorResponseDto"
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiErrorResponseDto"
-                                }
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal server error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiErrorResponseDto"
-                                }
-                            }
-                        }
-                    }
-                },
-                "summary": "Download import error report as CSV",
-                "tags": [
-                    "Reports"
-                ]
-            }
-        }
+        "summary": "Get application welcome message",
+        "tags": [
+          "Application"
+        ]
+      }
     },
-    "info": {
-        "title": "YUI DataFlow API",
-        "description": "High-volume customer data import and processing API. Supports asynchronous CSV processing, validation, duplicate detection, progress tracking, statistics and streaming error reports.",
-        "version": "1.0.0",
-        "contact": {}
-    },
-    "tags": [
-        {
-            "name": "Application",
-            "description": "Application information"
-        },
-        {
-            "name": "Health",
-            "description": "Application and infrastructure health"
-        },
-        {
-            "name": "Imports",
-            "description": "CSV upload and import management"
-        },
-        {
-            "name": "Reports",
-            "description": "Import summaries and error reports"
-        }
-    ],
-    "servers": [],
-    "components": {
-        "schemas": {
-            "HealthResponseDto": {
-                "type": "object",
-                "properties": {
-                    "status": {
-                        "type": "string",
-                        "enum": [
-                            "ok"
-                        ],
-                        "example": "ok"
-                    },
-                    "application": {
-                        "type": "string",
-                        "example": "YUI DataFlow"
-                    },
-                    "version": {
-                        "type": "string",
-                        "example": "1.0.0"
-                    },
-                    "timestamp": {
-                        "type": "string",
-                        "format": "date-time",
-                        "example": "2026-12-05T12:00:00.000Z"
-                    }
-                },
-                "required": [
-                    "status",
-                    "application",
-                    "version",
-                    "timestamp"
-                ]
-            },
-            "InfrastructureStatusDto": {
-                "type": "object",
-                "properties": {
-                    "postgres": {
-                        "type": "string",
-                        "enum": [
-                            "up",
-                            "down"
-                        ],
-                        "example": "up"
-                    },
-                    "redis": {
-                        "type": "string",
-                        "enum": [
-                            "up",
-                            "down"
-                        ],
-                        "example": "up"
-                    }
-                },
-                "required": [
-                    "postgres",
-                    "redis"
-                ]
-            },
-            "ReadinessResponseDto": {
-                "type": "object",
-                "properties": {
-                    "status": {
-                        "type": "string",
-                        "enum": [
-                            "ok",
-                            "unavailable"
-                        ],
-                        "example": "ok"
-                    },
-                    "services": {
-                        "$ref": "#/components/schemas/InfrastructureStatusDto"
-                    },
-                    "timestamp": {
-                        "type": "string",
-                        "format": "date-time",
-                        "example": "2026-12-05T12:00:00.000Z"
-                    }
-                },
-                "required": [
-                    "status",
-                    "services",
-                    "timestamp"
-                ]
-            },
-            "ApiErrorResponseDto": {
-                "type": "object",
-                "properties": {
-                    "statusCode": {
-                        "type": "number",
-                        "example": 400
-                    },
-                    "error": {
-                        "type": "string",
-                        "example": "Bad Request"
-                    },
-                    "message": {
-                        "oneOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "array",
-                                "items": {
-                                    "type": "string"
-                                }
-                            }
-                        ],
-                        "example": "CSV file is required"
-                    },
-                    "requestId": {
-                        "type": "string",
-                        "format": "uuid",
-                        "example": "723b089e-b0e8-4b9b-b166-90b576b63f71"
-                    },
-                    "timestamp": {
-                        "type": "string",
-                        "format": "date-time",
-                        "example": "2026-12-05T12:00:00.000Z"
-                    }
-                },
-                "required": [
-                    "statusCode",
-                    "error",
-                    "message",
-                    "requestId",
-                    "timestamp"
-                ]
-            },
-            "UploadCsvDto": {
-                "type": "object",
-                "properties": {
-                    "file": {
-                        "type": "string",
-                        "format": "binary",
-                        "description": "CSV file containing customer records. Maximum file size: 512 MiB. Maximum supported data rows: 1,000,000."
-                    }
-                },
-                "required": [
-                    "file"
-                ]
-            },
-            "ImportJobStatus": {
-                "type": "string",
-                "enum": [
-                    "pending",
-                    "processing",
-                    "completed",
-                    "failed",
-                    "partially_completed"
-                ]
-            },
-            "ImportProgressDto": {
-                "type": "object",
-                "properties": {
-                    "percentage": {
-                        "type": "number",
-                        "nullable": true,
-                        "minimum": 0,
-                        "maximum": 100,
-                        "example": 100,
-                        "description": "Progress percentage when the total row count is known."
-                    },
-                    "elapsedMs": {
-                        "type": "number",
-                        "nullable": true,
-                        "minimum": 0,
-                        "example": 110090
-                    },
-                    "queueWaitMs": {
-                        "type": "number",
-                        "nullable": true,
-                        "minimum": 0,
-                        "example": 1214
-                    },
-                    "rowsPerSecond": {
-                        "type": "number",
-                        "nullable": true,
-                        "minimum": 0,
-                        "example": 9083.48
-                    }
-                },
-                "required": [
-                    "percentage",
-                    "elapsedMs",
-                    "queueWaitMs",
-                    "rowsPerSecond"
-                ]
-            },
-            "ImportResponseDto": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "format": "uuid",
-                        "example": "723b089e-b0e8-4b9b-b166-90b576b63f71"
-                    },
-                    "fileName": {
-                        "type": "string",
-                        "example": "customers-1000000.csv",
-                        "maxLength": 255
-                    },
-                    "fileSize": {
-                        "type": "string",
-                        "example": "124000081",
-                        "description": "File size in bytes, represented as a string."
-                    },
-                    "status": {
-                        "example": "completed",
-                        "allOf": [
-                            {
-                                "$ref": "#/components/schemas/ImportJobStatus"
-                            }
-                        ]
-                    },
-                    "totalRows": {
-                        "type": "integer",
-                        "nullable": true,
-                        "minimum": 0,
-                        "example": 1000000
-                    },
-                    "processedRows": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "example": 1000000
-                    },
-                    "successRows": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "example": 1000000
-                    },
-                    "errorRows": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "example": 0
-                    },
-                    "duplicateRows": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "example": 0
-                    },
-                    "uploadedAt": {
-                        "type": "string",
-                        "format": "date-time"
-                    },
-                    "startedAt": {
-                        "type": "string",
-                        "format": "date-time",
-                        "nullable": true
-                    },
-                    "completedAt": {
-                        "type": "string",
-                        "format": "date-time",
-                        "nullable": true
-                    },
-                    "updatedAt": {
-                        "type": "string",
-                        "format": "date-time"
-                    },
-                    "failureReason": {
-                        "type": "string",
-                        "nullable": true,
-                        "example": null
-                    },
-                    "progress": {
-                        "$ref": "#/components/schemas/ImportProgressDto"
-                    }
-                },
-                "required": [
-                    "id",
-                    "fileName",
-                    "fileSize",
-                    "status",
-                    "totalRows",
-                    "processedRows",
-                    "successRows",
-                    "errorRows",
-                    "duplicateRows",
-                    "uploadedAt",
-                    "startedAt",
-                    "completedAt",
-                    "updatedAt",
-                    "failureReason",
-                    "progress"
-                ]
-            },
-            "PaginationResponseDto": {
-                "type": "object",
-                "properties": {
-                    "page": {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 100000,
-                        "example": 1
-                    },
-                    "limit": {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 100,
-                        "example": 20
-                    },
-                    "total": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "example": 150
-                    },
-                    "totalPages": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "example": 8
-                    }
-                },
-                "required": [
-                    "page",
-                    "limit",
-                    "total",
-                    "totalPages"
-                ]
-            },
-            "PaginatedImportsResponseDto": {
-                "type": "object",
-                "properties": {
-                    "items": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/ImportResponseDto"
-                        }
-                    },
-                    "pagination": {
-                        "$ref": "#/components/schemas/PaginationResponseDto"
-                    }
-                },
-                "required": [
-                    "items",
-                    "pagination"
-                ]
-            },
-            "ImportStatisticsResponseDto": {
-                "type": "object",
-                "properties": {
-                    "totalImports": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "example": 3
-                    },
-                    "activeImports": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "example": 0
-                    },
-                    "processedRows": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "example": 6
-                    },
-                    "successRows": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "example": 2
-                    },
-                    "errorRows": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "example": 0
-                    },
-                    "duplicateRows": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "example": 4
-                    }
-                },
-                "required": [
-                    "totalImports",
-                    "activeImports",
-                    "processedRows",
-                    "successRows",
-                    "errorRows",
-                    "duplicateRows"
-                ]
-            },
-            "ImportErrorResponseDto": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "example": "39",
-                        "description": "Database identifier represented as a string."
-                    },
-                    "rowNumber": {
-                        "type": "integer",
-                        "minimum": 2,
-                        "example": 2,
-                        "description": "CSV record number including the header row."
-                    },
-                    "errorType": {
-                        "type": "string",
-                        "enum": [
-                            "validation",
-                            "duplicate"
-                        ],
-                        "example": "duplicate"
-                    },
-                    "errorReason": {
-                        "type": "string",
-                        "example": "Customer ID or National ID already exists"
-                    },
-                    "createdAt": {
-                        "type": "string",
-                        "format": "date-time",
-                        "example": "2026-12-05T12:00:00.000Z"
-                    }
-                },
-                "required": [
-                    "id",
-                    "rowNumber",
-                    "errorType",
-                    "errorReason",
-                    "createdAt"
-                ]
-            },
-            "PaginatedImportErrorsResponseDto": {
-                "type": "object",
-                "properties": {
-                    "items": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/ImportErrorResponseDto"
-                        }
-                    },
-                    "pagination": {
-                        "$ref": "#/components/schemas/PaginationResponseDto"
-                    }
-                },
-                "required": [
-                    "items",
-                    "pagination"
-                ]
-            },
-            "ImportSummaryResponseDto": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "format": "uuid",
-                        "example": "723b089e-b0e8-4b9b-b166-90b576b63f71"
-                    },
-                    "fileName": {
-                        "type": "string",
-                        "example": "customers-1000000.csv",
-                        "maxLength": 255
-                    },
-                    "status": {
-                        "example": "completed",
-                        "allOf": [
-                            {
-                                "$ref": "#/components/schemas/ImportJobStatus"
-                            }
-                        ]
-                    },
-                    "totalRows": {
-                        "type": "integer",
-                        "nullable": true,
-                        "minimum": 0,
-                        "example": 1000000
-                    },
-                    "processedRows": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "example": 1000000
-                    },
-                    "successRows": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "example": 1000000
-                    },
-                    "errorRows": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "example": 0
-                    },
-                    "duplicateRows": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "example": 0
-                    },
-                    "uploadedAt": {
-                        "type": "string",
-                        "format": "date-time"
-                    },
-                    "startedAt": {
-                        "type": "string",
-                        "format": "date-time",
-                        "nullable": true
-                    },
-                    "completedAt": {
-                        "type": "string",
-                        "format": "date-time",
-                        "nullable": true
-                    },
-                    "failureReason": {
-                        "type": "string",
-                        "nullable": true,
-                        "example": null
-                    },
-                    "progress": {
-                        "$ref": "#/components/schemas/ImportProgressDto"
-                    },
-                    "rejectedRows": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "example": 200
-                    },
-                    "successRate": {
-                        "type": "number",
-                        "minimum": 0,
-                        "maximum": 100,
-                        "example": 98
-                    },
-                    "errorRate": {
-                        "type": "number",
-                        "minimum": 0,
-                        "maximum": 100,
-                        "example": 1.5
-                    },
-                    "duplicateRate": {
-                        "type": "number",
-                        "minimum": 0,
-                        "maximum": 100,
-                        "example": 0.5
-                    }
-                },
-                "required": [
-                    "id",
-                    "fileName",
-                    "status",
-                    "totalRows",
-                    "processedRows",
-                    "successRows",
-                    "errorRows",
-                    "duplicateRows",
-                    "uploadedAt",
-                    "startedAt",
-                    "completedAt",
-                    "failureReason",
-                    "progress",
-                    "rejectedRows",
-                    "successRate",
-                    "errorRate",
-                    "duplicateRate"
-                ]
+    "/health": {
+      "get": {
+        "description": "Returns application status without checking external infrastructure dependencies.",
+        "operationId": "AppController_getHealth",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Application is running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponseDto"
+                }
+              }
             }
-        }
+          }
+        },
+        "summary": "Check application liveness",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "description": "Checks PostgreSQL and Redis connectivity. Returns HTTP 503 if a required service is unavailable.",
+        "operationId": "HealthController_checkReadiness",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "All infrastructure services are available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "One or more infrastructure services are unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Check infrastructure readiness",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/imports/upload": {
+      "post": {
+        "description": "Validates CSV headers and creates a pending import job. Customer records are processed asynchronously. Successful upload does not indicate completed processing.",
+        "operationId": "ImportsController_upload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadCsvDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Import job created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing file, invalid extension or CSV headers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "File size limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Upload a customer CSV file",
+        "tags": [
+          "Imports"
+        ]
+      }
+    },
+    "/imports": {
+      "get": {
+        "description": "Returns paginated import jobs ordered by upload date descending.",
+        "operationId": "ImportsController_findAll",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated import jobs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedImportsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid pagination parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "List import jobs",
+        "tags": [
+          "Imports"
+        ]
+      }
+    },
+    "/imports/statistics": {
+      "get": {
+        "description": "Aggregates import job counters without scanning customer records.",
+        "operationId": "ImportsController_getStatistics",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Global import statistics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportStatisticsResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get global import statistics",
+        "tags": [
+          "Imports"
+        ]
+      }
+    },
+    "/imports/{id}": {
+      "get": {
+        "description": "Returns import metadata, processing status, counters and progress.",
+        "operationId": "ImportsController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "723b089e-b0e8-4b9b-b166-90b576b63f71"
+            },
+            "description": "Import job UUID v4"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Import job details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid import UUID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Import job not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get import job details",
+        "tags": [
+          "Imports"
+        ]
+      }
+    },
+    "/imports/{id}/errors": {
+      "get": {
+        "description": "Returns validation and duplicate errors with server-side pagination and optional filtering.",
+        "operationId": "ImportReportController_findErrors",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Import job UUID v4"
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "errorType",
+            "required": false,
+            "in": "query",
+            "description": "Filter records by error category",
+            "schema": {
+              "enum": [
+                "validation",
+                "duplicate"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated import error records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedImportErrorsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid UUID, pagination or error type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Import job not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "List import error records",
+        "tags": [
+          "Reports"
+        ]
+      }
+    },
+    "/imports/{id}/summary": {
+      "get": {
+        "description": "Returns processing counters, rejected row count, success rates, error rates and performance metrics.",
+        "operationId": "ImportReportController_getSummary",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Import job UUID v4"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Import summary report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportSummaryResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid import UUID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Import job not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get import summary report",
+        "tags": [
+          "Reports"
+        ]
+      }
+    },
+    "/imports/{id}/errors/export": {
+      "get": {
+        "description": "Streams error records using bounded batches and supports optional error category filtering. The CSV file is not buffered entirely in application memory.",
+        "operationId": "ImportReportController_exportErrors",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Import job UUID v4"
+          },
+          {
+            "name": "errorType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "validation",
+                "duplicate"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Downloadable CSV error report",
+            "headers": {
+              "Content-Disposition": {
+                "description": "CSV attachment filename",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid UUID or error type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Import job not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Download import error report as CSV",
+        "tags": [
+          "Reports"
+        ]
+      }
     }
+  },
+  "info": {
+    "title": "YUI DataFlow API",
+    "description": "High-volume customer data import and processing API. Supports asynchronous CSV processing, validation, duplicate detection, progress tracking, statistics and streaming error reports.",
+    "version": "1.0.2",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "Application",
+      "description": "Application information"
+    },
+    {
+      "name": "Health",
+      "description": "Application and infrastructure health"
+    },
+    {
+      "name": "Imports",
+      "description": "CSV upload and import management"
+    },
+    {
+      "name": "Reports",
+      "description": "Import summaries and error reports"
+    }
+  ],
+  "servers": [],
+  "components": {
+    "schemas": {
+      "HealthResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ],
+            "example": "ok"
+          },
+          "application": {
+            "type": "string",
+            "example": "YUI DataFlow"
+          },
+          "version": {
+            "type": "string",
+            "example": "1.0.2"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-05T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "status",
+          "application",
+          "version",
+          "timestamp"
+        ]
+      },
+      "InfrastructureStatusDto": {
+        "type": "object",
+        "properties": {
+          "postgres": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "example": "up"
+          },
+          "redis": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "example": "up"
+          }
+        },
+        "required": [
+          "postgres",
+          "redis"
+        ]
+      },
+      "ReadinessResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
+            "example": "ok"
+          },
+          "services": {
+            "$ref": "#/components/schemas/InfrastructureStatusDto"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-05T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "status",
+          "services",
+          "timestamp"
+        ]
+      },
+      "ApiErrorResponseDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 400
+          },
+          "error": {
+            "type": "string",
+            "example": "Bad Request"
+          },
+          "message": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "example": "CSV file is required"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "723b089e-b0e8-4b9b-b166-90b576b63f71"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-05T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "statusCode",
+          "error",
+          "message",
+          "requestId",
+          "timestamp"
+        ]
+      },
+      "UploadCsvDto": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "description": "CSV file containing customer records. Maximum file size: 512 MiB. Maximum supported data rows: 1,000,000."
+          }
+        },
+        "required": [
+          "file"
+        ]
+      },
+      "ImportJobStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "processing",
+          "completed",
+          "failed",
+          "partially_completed"
+        ]
+      },
+      "ImportProgressDto": {
+        "type": "object",
+        "properties": {
+          "percentage": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 100,
+            "example": 100,
+            "description": "Progress percentage when the total row count is known."
+          },
+          "elapsedMs": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "example": 110090
+          },
+          "queueWaitMs": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "example": 1214
+          },
+          "rowsPerSecond": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "example": 9083.48
+          }
+        },
+        "required": [
+          "percentage",
+          "elapsedMs",
+          "queueWaitMs",
+          "rowsPerSecond"
+        ]
+      },
+      "ImportResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "723b089e-b0e8-4b9b-b166-90b576b63f71"
+          },
+          "fileName": {
+            "type": "string",
+            "example": "customers-1000000.csv",
+            "maxLength": 255
+          },
+          "fileSize": {
+            "type": "string",
+            "example": "124000081",
+            "description": "File size in bytes, represented as a string."
+          },
+          "status": {
+            "example": "completed",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ImportJobStatus"
+              }
+            ]
+          },
+          "totalRows": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 0,
+            "example": 1000000
+          },
+          "processedRows": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1000000
+          },
+          "successRows": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1000000
+          },
+          "errorRows": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 0
+          },
+          "duplicateRows": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 0
+          },
+          "uploadedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "failureReason": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "progress": {
+            "$ref": "#/components/schemas/ImportProgressDto"
+          }
+        },
+        "required": [
+          "id",
+          "fileName",
+          "fileSize",
+          "status",
+          "totalRows",
+          "processedRows",
+          "successRows",
+          "errorRows",
+          "duplicateRows",
+          "uploadedAt",
+          "startedAt",
+          "completedAt",
+          "updatedAt",
+          "failureReason",
+          "progress"
+        ]
+      },
+      "PaginationResponseDto": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000,
+            "example": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "example": 20
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 150
+          },
+          "totalPages": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 8
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "totalPages"
+        ]
+      },
+      "PaginatedImportsResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportResponseDto"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationResponseDto"
+          }
+        },
+        "required": [
+          "items",
+          "pagination"
+        ]
+      },
+      "ImportStatisticsResponseDto": {
+        "type": "object",
+        "properties": {
+          "totalImports": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 3
+          },
+          "activeImports": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 0
+          },
+          "processedRows": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 6
+          },
+          "successRows": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 2
+          },
+          "errorRows": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 0
+          },
+          "duplicateRows": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 4
+          }
+        },
+        "required": [
+          "totalImports",
+          "activeImports",
+          "processedRows",
+          "successRows",
+          "errorRows",
+          "duplicateRows"
+        ]
+      },
+      "ImportErrorResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "39",
+            "description": "Database identifier represented as a string."
+          },
+          "rowNumber": {
+            "type": "integer",
+            "minimum": 2,
+            "example": 2,
+            "description": "CSV record number including the header row."
+          },
+          "errorType": {
+            "type": "string",
+            "enum": [
+              "validation",
+              "duplicate"
+            ],
+            "example": "duplicate"
+          },
+          "errorReason": {
+            "type": "string",
+            "example": "Customer ID or National ID already exists"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-05T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "rowNumber",
+          "errorType",
+          "errorReason",
+          "createdAt"
+        ]
+      },
+      "PaginatedImportErrorsResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportErrorResponseDto"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationResponseDto"
+          }
+        },
+        "required": [
+          "items",
+          "pagination"
+        ]
+      },
+      "ImportSummaryResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "723b089e-b0e8-4b9b-b166-90b576b63f71"
+          },
+          "fileName": {
+            "type": "string",
+            "example": "customers-1000000.csv",
+            "maxLength": 255
+          },
+          "status": {
+            "example": "completed",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ImportJobStatus"
+              }
+            ]
+          },
+          "totalRows": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 0,
+            "example": 1000000
+          },
+          "processedRows": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1000000
+          },
+          "successRows": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1000000
+          },
+          "errorRows": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 0
+          },
+          "duplicateRows": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 0
+          },
+          "uploadedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "failureReason": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "progress": {
+            "$ref": "#/components/schemas/ImportProgressDto"
+          },
+          "rejectedRows": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 200
+          },
+          "successRate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "example": 98
+          },
+          "errorRate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "example": 1.5
+          },
+          "duplicateRate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "example": 0.5
+          }
+        },
+        "required": [
+          "id",
+          "fileName",
+          "status",
+          "totalRows",
+          "processedRows",
+          "successRows",
+          "errorRows",
+          "duplicateRows",
+          "uploadedAt",
+          "startedAt",
+          "completedAt",
+          "failureReason",
+          "progress",
+          "rejectedRows",
+          "successRate",
+          "errorRate",
+          "duplicateRate"
+        ]
+      }
+    }
+  }
 }

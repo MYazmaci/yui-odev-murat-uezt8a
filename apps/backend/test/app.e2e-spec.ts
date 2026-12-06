@@ -38,7 +38,7 @@ describe('AppController (e2e)', () => {
     expect(response.body).toMatchObject({
       status: 'ok',
       application: 'YUI DataFlow',
-      version: '1.0.0',
+      version: '1.0.2',
     });
 
     expect(typeof response.body.timestamp).toBe('string');

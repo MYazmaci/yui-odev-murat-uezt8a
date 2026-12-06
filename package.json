@@ -1,6 +1,6 @@
 {
   "name": "yui-dataflow",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "private": true,
   "description": "High-volume customer data import and processing system",
   "workspaces": [
@@ -10,6 +10,9 @@
     "node": ">=24"
   },
   "scripts": {
+    "start": "node scripts/start.mjs",
+    "stop": "docker compose -f docker-compose.release.yml stop",
+    "logs": "docker compose -f docker-compose.release.yml logs -f --tail=100",
     "dev:backend": "npm run start:dev --workspace=apps/backend",
     "dev:frontend": "npm run dev --workspace=apps/frontend",
     "build:backend": "npm run build --workspace=apps/backend",

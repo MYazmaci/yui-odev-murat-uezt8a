@@ -24,7 +24,26 @@ YUI DataFlow; müşteri CSV dosyalarını kabul eden, kayıtları asenkron işle
 
 ## Hızlı başlangıç — Docker
 
-Önerilen kurulum dört container kullanır: React'i sunan Nginx, NestJS API ve worker, PostgreSQL 16 ve Redis 7. Bu yöntem için host üzerinde Node.js/npm kurulumu gerekmez. Docker Engine veya Docker Desktop ve Compose v2, ilk indirme için internet, yeterli disk/RAM ve boş 8080 portu gerekir. Doğrulanan Compose sürümü 2.29.7'dir.
+### Tek komutla başlatma (değerlendiriciler için önerilen)
+
+Node.js 24+ ve Docker Desktop/Engine ile Compose v2 (2.29.7 veya üzeri) kurulu, Docker çalışır durumda olmalıdır. Depo kökünde:
+
+```bash
+npm install
+npm start
+```
+
+Başlatıcı Docker/Compose kontrolünü yapar, release servislerini derleyip başlatır, otomatik migration ve sağlık kontrollerini bekler. Gerçek HTTP hazırlık, istatistik, dashboard dosyaları ve açık ise iki Swagger dokümanını doğrular. Ardından Chrome'u (kurulu değilse varsayılan tarayıcıyı) açar. Başlangıç komutu sonlanır, container'lar arka planda çalışır. Kontrol başarısız olursa tarayıcı otomatik açılmaz. İlk derleme internet gerektirir ve sonraki çalıştırmalardan uzun sürebilir.
+
+- `npm start -- --no-open`: tarayıcı açmadan başlatır.
+- `npm stop`: release container'larını durdurur, veri volume'larını silmez.
+- `npm run logs`: release loglarını takip eder (Ctrl+C yalnızca log takibini durdurur).
+
+Başlangıç kontrolleri smoke test niteliğindedir; tam test setinin yerini tutmaz. Aşağıdaki doğrudan Docker yöntemi host npm kurulumu olmadan da kullanılabilir.
+
+### Alternatif: doğrudan Docker Compose (host npm gerekmez)
+
+Release ortamı dört container kullanır: React'i sunan Nginx, NestJS API ve worker, PostgreSQL 16 ve Redis 7. Bu yöntem için host üzerinde Node.js/npm kurulumu gerekmez. Docker Engine veya Docker Desktop ve Compose v2, ilk indirme için internet, yeterli disk/RAM ve boş 8080 portu gerekir. Doğrulanan Compose sürümü 2.29.7'dir.
 
 Depo kökünde:
 
@@ -199,7 +218,7 @@ Yüklemede dosya boyutu/başlık, arka planda satır ve kayıt limitleri denetle
 | GET | `/imports/{id}/errors` | Sayfalı hatalar |
 | GET | `/imports/{id}/errors/export` | CSV hata raporu |
 
-UUID v4; varsayılan page 1, limit 20, maksimum limit 100 ve page 100.000; filtre `validation` veya `duplicate`. Hazırlık hatası 503. Swagger 10 operasyon ve 14 şemayı belgeler. [API rehberi](docs/API.tr.md) ve [v1.0.0 OpenAPI snapshot](docs/openapi.json).
+UUID v4; varsayılan page 1, limit 20, maksimum limit 100 ve page 100.000; filtre `validation` veya `duplicate`. Hazırlık hatası 503. Swagger 10 operasyon ve 14 şemayı belgeler. [API rehberi](docs/API.tr.md) ve [İngilizce](docs/openapi.json) ve [Türkçe](docs/openapi.tr.json) v1.0.2 OpenAPI snapshot.
 
 ## Testler
 
@@ -214,7 +233,7 @@ UUID v4; varsayılan page 1, limit 20, maksimum limit 100 ve page 100.000; filtr
 | Frontend | 50 |
 | Toplam | 207 |
 
-YUI-018 sırasında 91 backend unit ve 54 frontend testi başarılı olarak gözlendi; üç yeni Swagger E2E sonucu ayrıca doğrulanmalıdır.
+6 Aralık 2026 tarihinde YUI-018 sürüm numarası güncellenmeden önce 214 kontrol başarılı oldu (91 backend unit, 59 HTTP E2E, 54 frontend, 7 SQL ve 3 izole runtime). v1.0.2 başlatıcı smoke kontrolleri ayrıdır; son sürüm için tam test setini yeniden çalıştırın.
 
 ```bash
 npm run test:backend
@@ -264,10 +283,12 @@ Kimlik doğrulama/rol/tenant, dağıtık rate limit, dosya saklama politikası, 
 ```text
 apps/backend/                    NestJS API, worker, migration, test ve Dockerfile
 apps/frontend/                   React, state, test, Dockerfile ve nginx.conf
-scripts/                         SQL integrity ve benchmark
+scripts/                         Başlatma, SQL integrity ve benchmark
+  start.mjs                      Tek komutla başlatma ve HTTP smoke kontrolleri
 samples/customers-10000.csv       Sentetik örnek
 docs/                            API, mimari, veritabanı, güvenlik (EN/TR)
-docs/openapi.json                v1.0.0 sözleşme snapshot
+docs/openapi.json                v1.0.2 İngilizce sözleşme snapshot
+docs/openapi.tr.json             v1.0.2 Türkçe sözleşme snapshot
 README.md / README.tr.md          Kurulum ve proje rehberi
 PERFORMANCE.md / PERFORMANCE.tr.md Performans ölçümleri
 docker-compose.yml               Geliştirme altyapısı

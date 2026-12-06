@@ -26,7 +26,26 @@ The system supports up to **1,000,000 data records per import** and **512 MiB pe
 
 ## Quick start — Docker release
 
-The recommended assessment setup runs the complete application in four containers: Nginx serving the compiled React dashboard, the NestJS API and background worker, PostgreSQL 16, and Redis 7. No host Node.js or npm installation is required for this path.
+### One-command launch (recommended for reviewers)
+
+Install Node.js 24+ and Docker Desktop/Engine with Compose v2 (2.29.7 or later), then ensure Docker is running. From the repository root:
+
+```bash
+npm install
+npm start
+```
+
+The launcher validates Docker/Compose, builds and starts the release services, waits for health checks (including automatic migrations), checks live HTTP readiness, statistics, dashboard assets and both Swagger documents when enabled, then opens Chrome if available or the default browser. It exits after startup; the containers continue in the background. A failed check prevents automatic browser launch. First builds require internet access and may take longer than subsequent starts.
+
+- `npm start -- --no-open`: run without opening a browser.
+- `npm stop`: stop release containers without deleting data volumes.
+- `npm run logs`: follow release logs (Ctrl+C stops log following only).
+
+The startup checks are smoke checks, not a replacement for the full test suite. The direct Docker command below remains supported without host npm.
+
+### Alternative: direct Docker Compose (no host npm required)
+
+The release setup runs the complete application in four containers: Nginx serving the compiled React dashboard, the NestJS API and background worker, PostgreSQL 16, and Redis 7. No host Node.js or npm installation is required for this path.
 
 ### Prerequisites
 
@@ -57,7 +76,7 @@ This builds both application images, starts PostgreSQL and Redis, applies TypeOR
 
 Only Nginx is published to the host, bound to `127.0.0.1:8080`. The backend, PostgreSQL and Redis communicate over the Compose network; their service ports are not published by the release file. Nginx serves the React build, supports client-side routing, and removes the `/api/` prefix when forwarding requests to NestJS. Upload request buffering and response buffering are disabled on the API proxy. The proxy allows a 520 MiB request body to accommodate the application's 512 MiB CSV limit plus multipart overhead.
 
-The backend runs as the non-root `node` user (UID 1000) with `NODE_ENV=production` and `no-new-privileges`. Swagger is disabled by default in production bootstrap, but the local release Compose file explicitly enables it by default. Set `YUI_RELEASE_SWAGGER_ENABLED=false` before recreating the backend to disable it. The checked-in [OpenAPI document](docs/openapi.json) is the v1.0.0 snapshot; the running application exposes the current contracts in both languages. The Nginx image uses its standard runtime configuration.
+The backend runs as the non-root `node` user (UID 1000) with `NODE_ENV=production` and `no-new-privileges`. Swagger is disabled by default in production bootstrap, but the local release Compose file explicitly enables it by default. Set `YUI_RELEASE_SWAGGER_ENABLED=false` before recreating the backend to disable it. The checked-in [English](docs/openapi.json) and [Turkish](docs/openapi.tr.json) OpenAPI snapshots are v1.0.2; the running application exposes both contracts. The Nginx image uses its standard runtime configuration.
 
 The Compose file includes a local-only database password default for demonstration. To override it on a new release database, set `YUI_RELEASE_DB_PASSWORD` in the shell or local `.env` before startup. Do not commit real secrets. Changing the variable alone does not rotate credentials in an already initialized PostgreSQL volume.
 
@@ -329,6 +348,8 @@ Swagger documents ten operations and fourteen schemas, including multipart CSV u
 
 ## Testing
 
+On December 6, 2026, the pre-version-update YUI-018 regression passed 214 checks (91 backend unit, 59 HTTP E2E, 54 frontend, 7 SQL and 3 isolated runtime). The v1.0.2 launcher smoke checks are separate; repeat the full test suite for the final version.
+
 The latest verified development results as of December 5, 2026 are listed below. After the dependency cleanup, 204 checks passed across backend unit, HTTP E2E, frontend and database integrity suites. The three isolated runtime integration checks were verified at an earlier milestone and were not rerun in this regression pass. Both application builds succeeded.
 
 | Suite | Passed |
@@ -414,7 +435,8 @@ apps/
   frontend/                React dashboard, state, features and UI tests
     Dockerfile             Multi-stage React build and Nginx runtime
     nginx.conf             SPA routing and API reverse proxy
-scripts/                   Database integrity and benchmark tools
+scripts/                   Startup, database integrity and benchmark tools
+  start.mjs                One-command release launcher and HTTP smoke checks
 samples/                   Synthetic CSV sample
   customers-10000.csv
 docs/
@@ -423,7 +445,8 @@ docs/
   API.md                   Endpoint contracts and usage examples
   SECURITY.md              Security controls and known limitations
   *.tr.md                  Turkish versions of the technical guides
-  openapi.json             v1.0.0 API contract snapshot
+  openapi.json             v1.0.2 English API contract snapshot
+  openapi.tr.json          v1.0.2 Turkish API contract snapshot
 README.tr.md               Turkish project and setup guide
 PERFORMANCE.tr.md          Turkish benchmark guide
 PERFORMANCE.md             Benchmark methodology and measured results

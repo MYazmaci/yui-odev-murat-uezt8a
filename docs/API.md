@@ -2,7 +2,7 @@
 
 [English](API.md) | [Türkçe](API.tr.md)
 
-The development backend listens on `http://localhost:3000`. Swagger UI is available at `/docs` outside production or when `SWAGGER_ENABLED=true`, with English at `/docs/en/` and Turkish at `/docs/tr/`. Each language path also exposes `openapi.json` and `openapi.yaml`; the original `/docs` paths remain available. The checked-in [OpenAPI specification](openapi.json) documents the API as generated on December 5, 2026. It is the v1.0.0 snapshot; inspect the running document for the current localized descriptions. Regenerate the snapshot when controller or DTO contracts change.
+The development backend listens on `http://localhost:3000`. Swagger UI is available at `/docs` outside production or when `SWAGGER_ENABLED=true`, with English at `/docs/en/` and Turkish at `/docs/tr/`. Each language path also exposes `openapi.json` and `openapi.yaml`; the original `/docs` paths remain available. The checked-in v1.0.2 [English](openapi.json) and [Turkish](openapi.tr.json) OpenAPI specifications are generated from the running application. Regenerate the snapshot when controller or DTO contracts change.
 
 The frontend uses the `/api` proxy prefix in development, which is stripped before forwarding requests to NestJS. Direct backend requests in the examples below do not use that prefix. For the release, use `http://localhost:8080/api` as the API base and `/api/docs/en/` or `/api/docs/tr/` for Swagger. The local release enables Swagger by default; set `YUI_RELEASE_SWAGGER_ENABLED=false` to disable it. UI submission methods are disabled. API identifiers and response values are not translated.
 

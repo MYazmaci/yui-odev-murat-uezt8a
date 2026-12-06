@@ -96,7 +96,7 @@ export function Sidebar() {
       </nav>
 
       <div className={styles.footer}>
-        <span className={styles.footerText}>YUI DataFlow v1.0.0</span>
+        <span className={styles.footerText}>YUI DataFlow v1.0.2</span>
       </div>
     </aside>
   );

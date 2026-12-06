@@ -13,7 +13,7 @@ export class HealthResponseDto {
   application!: string;
 
   @ApiProperty({
-    example: '1.0.0',
+    example: '1.0.2',
   })
   version!: string;
 
